@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 10 - Unit 1: Family Life | Interactive Learning Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle animations and interactive word tokens */
+    .word-token {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 2px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      display: inline;
+    }
+    .word-token:hover {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      text-decoration: underline dotted #6366f1 1.5px;
+      text-underline-offset: 3px;
+    }
+    .word-token.active-lookup {
+      background-color: #fef08a;
+      color: #854d0e;
+      font-weight: 600;
+    }
+    .underlined-phonetic {
+      text-decoration: underline;
+      text-decoration-thickness: 2.5px;
+      text-decoration-color: #e11d48;
+      text-underline-offset: 3px;
+      font-weight: 700;
+      color: #be123c;
+    }
+    .error-segment {
+      border-bottom: 2px dashed #4f46e5;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background-color: #f5f3ff;
+      font-weight: 600;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .popover-animate {
+      animation: popIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand & Mobile Menu Toggle -->
+      <div class="flex items-center gap-2.5">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Open Navigation">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+            10
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">UNIT 1: FAMILY LIFE</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-medium hidden sm:block">Click any word for Audio, IPA & VN Meaning</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Lookup Mode Toggle & Gamification Stats -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Word Click Mode Indicator / Toggle -->
+        <button id="toggleLookupBtn" onclick="toggleWordClickMode()" title="Toggle click-to-pronounce & translate on every word"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100">
+          <span id="lookupDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="hidden md:inline">Word Dictionary:</span>
+          <span id="lookupStateText">ON</span>
+        </button>
+
+        <!-- Streak Pill -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold" title="Current Correct Streak">
+          <span>🔥</span>
+          <span id="streakDisplay">0</span>
+        </div>
+
+        <!-- XP Pill -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold" title="Total Experience Points">
+          <span>⭐</span>
+          <span id="xpDisplay">0 XP</span>
+        </div>
+
+        <!-- Overall Progress Pill -->
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+          <span id="totalProgressText">0 / 117</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout Container -->
+  <div class="max-w-7xl mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden" onclick="closeMobileSidebar()"></div>
+
+    <!-- Navigation Sidebar (Free Jump to Any Part) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 w-72 h-full lg:h-[calc(100vh-4rem)] bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between lg:hidden">
+        <span class="font-bold text-slate-800">Jump to Section</span>
+        <button onclick="closeMobileSidebar()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto flex-1 space-y-4" id="navMenuContainer">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Sidebar Footer: Quick Reset / Voice Settings -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50/80 space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-600">
+          <span class="font-semibold">🔊 Speech Speed:</span>
+          <select id="speechRateSelect" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 focus:outline-none">
+            <option value="0.75">0.75x (Slow)</option>
+            <option value="0.95" selected>1.0x (Normal)</option>
+            <option value="1.15">1.15x (Fast)</option>
+          </select>
+        </div>
+        <button onclick="confirmResetProgress()" class="w-full py-1.5 px-3 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 transition">
+          Reset All Answers & Score
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-3 sm:p-6 lg:p-8 max-w-full overflow-x-hidden">
+      <!-- Quick Section Jump Pills (Horizontal Bar for fast switching) -->
+      <div id="quickNavPills" class="flex items-center gap-2 overflow-x-auto pb-3 mb-5 border-b border-slate-200 no-scrollbar">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Dynamic Section Container -->
+      <div id="sectionContent" class="space-y-6 pb-24">
+        <!-- Rendered by JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Word Inspector / Dictionary Popover -->
+  <div id="wordPopover" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-96 bg-white rounded-2xl shadow-2xl border border-indigo-200 p-4 hidden popover-animate">
+    <div class="flex items-start justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <button id="popoverSpeakBtn" onclick="replayPopoverAudio()" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center shadow-sm transition" title="Listen again">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="popoverWord" class="text-lg font-extrabold text-slate-900">household</h3>
+            <span id="popoverPos" class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-indigo-100 text-indigo-700">n</span>
+          </div>
+          <p id="popoverIpa" class="text-sm font-mono text-rose-600 font-medium">/ˈhaʊshəʊld/</p>
+        </div>
+      </div>
+      <button onclick="closeWordPopover()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+        ✕
+      </button>
+    </div>
+
+    <div class="mt-3 pt-2.5 border-t border-slate-100">
+      <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Vietnamese Meaning</div>
+      <p id="popoverMeaning" class="text-sm sm:text-base font-semibold text-slate-800 leading-snug">hộ gia đình, trong gia đình</p>
+      <p id="popoverLemmaNote" class="text-xs text-slate-500 mt-1 italic hidden"></p>
+    </div>
+  </div>
+
+  <!-- Custom Modal for Reset Confirmation -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Reset All Progress?</h3>
+      <p class="text-sm text-slate-600">This will clear all your submitted answers, XP points, and section badges so you can practice again from scratch.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl shadow-lg bg-slate-900 text-white text-xs sm:text-sm font-semibold hidden items-center gap-2 transition-all">
+    <span id="toastIcon">🎉</span>
+    <span id="toastText">Great job!</span>
+  </div>
+
+<script>
+/* ============================================================================
+   1. COMPREHENSIVE ENGLISH-VIETNAMESE + IPA DICTIONARY & MORPHOLOGICAL ENGINE
+   Covers all Unit 1 Vocabulary, Structures, and 650+ words across all exercises.
+   ============================================================================ */
+const DICTIONARY = {
+  // Core Unit 1 Vocabulary & Family Members
+  "household": { ipa: "/ˈhaʊshəʊld/", pos: "n/adj", vn: "hộ gia đình, trong gia đình" },
+  "chore": { ipa: "/tʃɔː(r)/", pos: "n", vn: "công việc vặt (trong nhà)" },
+  "chores": { ipa: "/tʃɔːz/", pos: "n (pl)", vn: "các công việc vặt trong nhà" },
+  "homemaker": { ipa: "/ˈhəʊmmeɪkə(r)/", pos: "n", vn: "người nội trợ" },
+  "breadwinner": { ipa: "/ˈbredwɪnə(r)/", pos: "n", vn: "người trụ cột kiếm tiền nuôi gia đình" },
+  "equal": { ipa: "/ˈiːkwəl/", pos: "adj", vn: "bằng nhau, ngang nhau, bình đẳng" },
+  "equally": { ipa: "/ˈiːkwəli/", pos: "adv", vn: "một cách công bằng, ngang nhau, đều" },
+  "equalize": { ipa: "/ˈiːkwəlaɪz/", pos: "v", vn: "làm bằng nhau, làm ngang nhau" },
+  "equality": { ipa: "/iˈkwɒləti/", pos: "n", vn: "sự bình đẳng" },
+  "unequal": { ipa: "/ʌnˈiːkwəl/", pos: "adj", vn: "không bình đẳng, không ngang nhau" },
+  "grocery": { ipa: "/ˈɡrəʊsəri/", pos: "n", vn: "cửa hàng tạp hóa" },
+  "groceries": { ipa: "/ˈɡrəʊsəriz/", pos: "n (pl)", vn: "hàng tạp hóa và thực phẩm phụ" },
+  "heavy": { ipa: "/ˈhevi/", pos: "adj", vn: "nặng, nặng nhọc" },
+  "lifting": { ipa: "/ˈlɪftɪŋ/", pos: "n", vn: "việc mang vác nặng" },
+  "rubbish": { ipa: "/ˈrʌbɪʃ/", pos: "n", vn: "rác thải, đồ bỏ đi (thức ăn hỏng/bẩn)" },
+  "garbage": { ipa: "/ˈɡɑːbɪdʒ/", pos: "n", vn: "rác thải sinh hoạt, đồ bỏ đi" },
+  "litter": { ipa: "/ˈlɪtə(r)/", pos: "n/v", vn: "mẩu rác nhỏ vứt bừa bãi nơi công cộng; xả rác" },
+  "waste": { ipa: "/weɪst/", pos: "n/v", vn: "chất thải, vật liệu bỏ đi; lãng phí" },
+  "responsibility": { ipa: "/rɪˌspɒnsəˈbɪləti/", pos: "n", vn: "trách nhiệm, bổn phận" },
+  "responsible": { ipa: "/rɪˈspɒnsəbl/", pos: "adj", vn: "chịu trách nhiệm, có trách nhiệm" },
+  "irresponsible": { ipa: "/ˌɪrɪˈspɒnsəbl/", pos: "adj", vn: "vô trách nhiệm" },
+  "responsibly": { ipa: "/rɪˈspɒnsəbli/", pos: "adv", vn: "một cách có trách nhiệm" },
+  "gratitude": { ipa: "/ˈɡrætɪtjuːd/", pos: "n", vn: "lòng biết ơn, sự nhớ ơn" },
+  "grateful": { ipa: "/ˈɡreɪtfl/", pos: "adj", vn: "biết ơn, cảm kích" },
+  "appreciate": { ipa: "/əˈpriːʃieɪt/", pos: "v", vn: "đánh giá cao, trân trọng, cảm kích" },
+  "appreciation": { ipa: "/əˌpriːʃiˈeɪʃn/", pos: "n", vn: "sự cảm kích, sự trân trọng, sự đánh giá cao" },
+  "appreciative": { ipa: "/əˈpriːʃətɪv/", pos: "adj", vn: "biết ơn, biết thưởng thức, khen ngợi" },
+  "appreciable": { ipa: "/əˈpriːʃəbl/", pos: "adj", vn: "đáng kể, tương đối rõ rệt" },
+  "benefit": { ipa: "/ˈbenɪfɪt/", pos: "n/v", vn: "lợi ích; giúp ích cho, làm lợi cho" },
+  "benefits": { ipa: "/ˈbenɪfɪts/", pos: "n (pl)", vn: "những lợi ích" },
+  "beneficial": { ipa: "/ˌbenɪˈfɪʃl/", pos: "adj", vn: "có ích, có lợi" },
+  "character": { ipa: "/ˈkærəktə(r)/", pos: "n", vn: "tính cách, nhân cách, phẩm chất; nhân vật" },
+  "spotlessly": { ipa: "/ˈspɒtləsli/", pos: "adv", vn: "không một vết nhơ; sạch sẽ tinh tươm" },
+  "spotless": { ipa: "/ˈspɒtləs/", pos: "adj", vn: "sạch bóng, không tì vết" },
+  "spot": { ipa: "/spɒt/", pos: "n/v", vn: "vết đốm, địa điểm; phát hiện" },
+  "teenager": { ipa: "/ˈtiːneɪdʒə(r)/", pos: "n", vn: "thanh thiếu niên (13–19 tuổi)" },
+  "teen": { ipa: "/tiːn/", pos: "n/adj", vn: "tuổi thiếu niên" },
+  "teens": { ipa: "/tiːnz/", pos: "n (pl)", vn: "lứa tuổi thiếu niên" },
+  "teenage": { ipa: "/ˈtiːneɪdʒ/", pos: "adj", vn: "thuộc tuổi thiếu niên" },
+  "value": { ipa: "/ˈvæljuː/", pos: "n/v", vn: "giá trị; coi trọng, trân trọng" },
+  "values": { ipa: "/ˈvæljuːz/", pos: "n/v", vn: "các giá trị (sống/gia đình); coi trọng" },
+  "valuable": { ipa: "/ˈvæljuəbl/", pos: "adj", vn: "có giá trị lớn, quý giá" },
+  "invaluable": { ipa: "/ɪnˈvæljuəbl/", pos: "adj", vn: "vô giá (rất quý báu)" },
+  "valueless": { ipa: "/ˈvæljuːləs/", pos: "adj", vn: "không có giá trị, vô dụng" },
+  "worthless": { ipa: "/ˈwɜːθləs/", pos: "adj", vn: "vô giá trị, vô dụng" },
+  "result": { ipa: "/rɪˈzʌlt/", pos: "n/v", vn: "kết quả; dẫn đến" },
+  "results": { ipa: "/rɪˈzʌlts/", pos: "n (pl)", vn: "các kết quả" },
+  "survey": { ipa: "/ˈsɜːveɪ/", pos: "n/v", vn: "cuộc khảo sát; khảo sát" },
+  "truthful": { ipa: "/ˈtruːθfl/", pos: "adj", vn: "chân thật, đúng sự thật" },
+  "truth": { ipa: "/truːθ/", pos: "n", vn: "sự thật, lẽ phải, chân lý" },
+  "honest": { ipa: "/ˈɒnɪst/", pos: "adj", vn: "trung thực, thật thà" },
+  "dishonest": { ipa: "/dɪsˈɒnɪst/", pos: "adj", vn: "không trung thực, gian dối" },
+  "honesty": { ipa: "/ˈɒnəsti/", pos: "n", vn: "tính trung thực, lòng chân thật" },
+  "respect": { ipa: "/rɪˈspekt/", pos: "n/v", vn: "sự tôn trọng; tôn trọng, kính trọng" },
+  "respectful": { ipa: "/rɪˈspektfl/", pos: "adj", vn: "lễ phép, kính cẩn, tỏ vẻ tôn trọng" },
+  "respectable": { ipa: "/rɪˈspektəbl/", pos: "adj", vn: "đáng kính, đứng đắn, đàng hoàng" },
+  "respective": { ipa: "/rɪˈspektɪv/", pos: "adj", vn: "riêng từng người/cái, tương ứng" },
+  "table": { ipa: "/ˈteɪbl/", pos: "n", vn: "cái bàn" },
+  "manners": { ipa: "/ˈmænəz/", pos: "n (pl)", vn: "phép tắc, cách cư xử, lễ nghi" },
+  "experience": { ipa: "/ɪkˈspɪəriəns/", pos: "n/v", vn: "kinh nghiệm, trải nghiệm" },
+  "experiences": { ipa: "/ɪkˈspɪəriənsɪz/", pos: "n (pl)", vn: "những kinh nghiệm, trải nghiệm" },
+  "experienced": { ipa: "/ɪkˈspɪəriənst/", pos: "adj", vn: "có kinh nghiệm, từng trải" },
+
+  // Phonetics & Exercise Words
+  "check": { ipa: "/tʃek/", pos: "v/n", vn: "kiểm tra" },
+  "children": { ipa: "/ˈtʃɪldrən/", pos: "n (pl)", vn: "trẻ em, con cái" },
+  "child": { ipa: "/tʃaɪld/", pos: "n", vn: "đứa trẻ, người con" },
+  "bread": { ipa: "/bred/", pos: "n", vn: "bánh mì" },
+  "create": { ipa: "/kriˈeɪt/", pos: "v", vn: "tạo ra, sáng tạo" },
+  "creating": { ipa: "/kriˈeɪtɪŋ/", pos: "v-ing", vn: "đang tạo ra" },
+  "creation": { ipa: "/kriˈeɪʃn/", pos: "n", vn: "sự sáng tạo, tác phẩm" },
+  "creative": { ipa: "/kriˈeɪtɪv/", pos: "adj", vn: "sáng tạo" },
+  "creativity": { ipa: "/ˌkriːeɪˈtɪvəti/", pos: "n", vn: "ócsáng tạo, tính sáng tạo" },
+  "tread": { ipa: "/tred/", pos: "v/n", vn: "bước đi, giẫm lên" },
+  "threaten": { ipa: "/ˈθretn/", pos: "v", vn: "đe dọa" },
+  "clothes": { ipa: "/kləʊðz/", pos: "n (pl)", vn: "quần áo" },
+  "close": { ipa: "/kləʊz/ | /kləʊs/", pos: "v/adj", vn: "đóng lại; gần gũi, thân thiết" },
+  "bond": { ipa: "/bɒnd/", pos: "n/v", vn: "sự gắn kết, mối liên kết" },
+  "bonds": { ipa: "/bɒndz/", pos: "n (pl)", vn: "các mối gắn kết, tình cảm gắn bó" },
+  "teach": { ipa: "/tiːtʃ/", pos: "v", vn: "dạy, giảng dạy" },
+  "teaching": { ipa: "/ˈtiːtʃɪŋ/", pos: "v-ing/n", vn: "việc dạy học, giảng dạy" },
+  "connection": { ipa: "/kəˈnekʃn/", pos: "n", vn: "sự kết nối, mối liên hệ" },
+  "damage": { ipa: "/ˈdæmɪdʒ/", pos: "v/n", vn: "làm hư hại, phá hỏng; sự thiệt hại" },
+  "family": { ipa: "/ˈfæməli/", pos: "n", vn: "gia đình" },
+  "families": { ipa: "/ˈfæməliz/", pos: "n (pl)", vn: "các gia đình" },
+  "laundry": { ipa: "/ˈlɔːndri/", pos: "n", vn: "quần áo giặt là, việc giặt giũ" },
+  "afraid": { ipa: "/əˈfreɪd/", pos: "adj", vn: "sợ hãi, e rằng" },
+  "divide": { ipa: "/dɪˈvaɪd/", pos: "v", vn: "chia, phân chia" },
+  "divided": { ipa: "/dɪˈvaɪdɪd/", pos: "adj/v-ed", vn: "được phân chia" },
+  "divides": { ipa: "/dɪˈvaɪdz/", pos: "v", vn: "phân chia" },
+  "manage": { ipa: "/ˈmænɪdʒ/", pos: "v", vn: "quản lý, xoay xở" },
+  "manages": { ipa: "/ˈmænɪdʒɪz/", pos: "v", vn: "quản lý" },
+  "prepare": { ipa: "/prɪˈpeə(r)/", pos: "v", vn: "chuẩn bị" },
+  "preparing": { ipa: "/prɪˈpeərɪŋ/", pos: "v-ing", vn: "đang chuẩn bị" },
+  "prepares": { ipa: "/prɪˈpeəz/", pos: "v", vn: "chuẩn bị" },
+  "housework": { ipa: "/ˈhaʊswɜːk/", pos: "n", vn: "công việc nhà" },
+  "breakfast": { ipa: "/ˈbrekfəst/", pos: "n", vn: "bữa ăn sáng" },
+  "favourite": { ipa: "/ˈfeɪvərɪt/", pos: "adj/n", vn: "yêu thích nhất" },
+  "develop": { ipa: "/dɪˈveləp/", pos: "v", vn: "phát triển" },
+  "developing": { ipa: "/dɪˈveləpɪŋ/", pos: "v-ing", vn: "đang phát triển" },
+  "encourage": { ipa: "/ɪnˈkʌrɪdʒ/", pos: "v", vn: "khuyến khích, động viên" },
+  "encouragement": { ipa: "/ɪnˈkʌrɪdʒmənt/", pos: "n", vn: "sự khuyến khích, niềm động viên" },
+  "important": { ipa: "/ɪmˈpɔːtnt/", pos: "adj", vn: "quan trọng" },
+  "importance": { ipa: "/ɪmˈpɔːtns/", pos: "n", vn: "tầm quan trọng" },
+
+  // Synonyms, Antonyms & Vocabulary Exercises
+  "wealth": { ipa: "/welθ/", pos: "n", vn: "sự giàu có, sự phong phú (a wealth of: rất nhiều)" },
+  "abundance": { ipa: "/əˈbʌndəns/", pos: "n", vn: "sự phong phú, sự dồi dào, rất nhiều" },
+  "resource": { ipa: "/rɪˈsɔːs/", pos: "n", vn: "nguồn tài nguyên" },
+  "property": { ipa: "/ˈprɒpəti/", pos: "n", vn: "tài sản, bất động sản" },
+  "fortune": { ipa: "/ˈfɔːtʃuːn/", pos: "n", vn: "vận may, gia tài" },
+  "approval": { ipa: "/əˈpruːvl/", pos: "n", vn: "sự tán thành, sự chấp thuận" },
+  "honour": { ipa: "/ˈɒnə(r)/", pos: "n/v", vn: "danh dự, niềm vinh dự; tôn kính" },
+  "thankfulness": { ipa: "/ˈθæŋkflnəs/", pos: "n", vn: "lòng biết ơn, sự cảm tạ" },
+  "account": { ipa: "/əˈkaʊnt/", pos: "n", vn: "tài khoản, sự tính đến (take account of: xem xét)" },
+  "useful": { ipa: "/ˈjuːsfl/", pos: "adj", vn: "hữu ích, có ích" },
+  "useless": { ipa: "/ˈjuːsləs/", pos: "adj", vn: "vô ích" },
+  "comfort": { ipa: "/ˈkʌmfət/", pos: "v/n", vn: "an ủi, dỗ dành; sự thoải mái" },
+  "stimulate": { ipa: "/ˈstɪmjuleɪt/", pos: "v", vn: "khích lệ, thúc đẩy, kích thích" },
+  "destroy": { ipa: "/dɪˈstrɔɪ/", pos: "v", vn: "phá hủy, làm hỏng" },
+  "lose": { ipa: "/luːz/", pos: "v", vn: "mất, đánh mất, thua" },
+  "suffer": { ipa: "/ˈsʌfə(r)/", pos: "v", vn: "chịu đựng, trải qua" },
+  "gain": { ipa: "/ɡeɪn/", pos: "v/n", vn: "đạt được, thu được" },
+  "necessary": { ipa: "/ˈnesəsəri/", pos: "adj", vn: "cần thiết, thiết yếu" },
+  "nonessential": { ipa: "/ˌnɒnɪˈsenʃl/", pos: "adj", vn: "không thiết yếu, không cần thiết" },
+  "inessential": { ipa: "/ˌɪnɪˈsenʃl/", pos: "adj", vn: "không thiết yếu, không quan trọng" },
+  "certain": { ipa: "/ˈsɜːtn/", pos: "adj", vn: "chắc chắn" },
+  "unavoidable": { ipa: "/ˌʌnəˈvɔɪdəbl/", pos: "adj", vn: "không thể tránh khỏi" },
+  "inevitable": { ipa: "/ɪnˈevɪtəbl/", pos: "adj", vn: "tất yếu, không thể tránh được" },
+  "helpful": { ipa: "/ˈhelpfl/", pos: "adj", vn: "có ích, hay giúp đỡ" },
+  "precious": { ipa: "/ˈpreʃəs/", pos: "adj", vn: "quý giá, trân quý" },
+  "strength": { ipa: "/streŋθ/", pos: "n", vn: "sức mạnh" },
+  "strengthen": { ipa: "/ˈstreŋθn/", pos: "v", vn: "củng cố, tăng cường, làm vững mạnh" },
+  "strengthening": { ipa: "/ˈstreŋθnɪŋ/", pos: "v-ing", vn: "việc củng cố, thắt chặt" },
+  "strengthens": { ipa: "/ˈstreŋθnz/", pos: "v", vn: "củng cố, làm bền chặt" },
+  "carry": { ipa: "/ˈkæri/", pos: "v", vn: "mang, vác (carry on: tiếp tục)" },
+  "give": { ipa: "/ɡɪv/", pos: "v", vn: "cho, tặng (give up: từ bỏ)" },
+  "traditional": { ipa: "/trəˈdɪʃənl/", pos: "adj", vn: "truyền thống" },
+  "modern": { ipa: "/ˈmɒdn/", pos: "adj", vn: "hiện đại" },
+  "ancient": { ipa: "/ˈeɪnʃənt/", pos: "adj", vn: "cổ đại, xưa cũ" },
+  "latest": { ipa: "/ˈleɪtɪst/", pos: "adj", vn: "mới nhất, gần đây nhất" },
+  "recent": { ipa: "/ˈriːsnt/", pos: "adj", vn: "gần đây" },
+  "greatly": { ipa: "/ˈɡreɪtli/", pos: "adv", vn: "rất nhiều, đáng kể" },
+  "nowadays": { ipa: "/ˈnaʊədeɪz/", pos: "adv", vn: "ngày nay" },
+  "standard": { ipa: "/ˈstændəd/", pos: "adj/n", vn: "tiêu chuẩn, thông thường" },
+  "conventional": { ipa: "/kənˈvenʃənl/", pos: "adj", vn: "theo tập quán, truyền thống" },
+  "unusual": { ipa: "/ʌnˈjuːʒuəl/", pos: "adj", vn: "khác thường, bất thường" },
+  "crucial": { ipa: "/ˈkruːʃl/", pos: "adj", vn: "cốt yếu, cực kỳ quan trọng" },
+  "moment": { ipa: "/ˈməʊmənt/", pos: "n", vn: "khoảnh khắc, chốc lát" },
+  "moments": { ipa: "/ˈməʊmənts/", pos: "n (pl)", vn: "những khoảnh khắc" },
+  "proud": { ipa: "/praʊd/", pos: "adj", vn: "tự hào" },
+  "bedtime": { ipa: "/ˈbedtaɪm/", pos: "n", vn: "giờ đi ngủ" },
+  "housekeeper": { ipa: "/ˈhaʊskiːpə(r)/", pos: "n", vn: "người quản gia (làm thuê)" },
+  "housekeepers": { ipa: "/ˈhaʊskiːpəz/", pos: "n (pl)", vn: "những người quản gia" },
+  "raise": { ipa: "/reɪz/", pos: "v", vn: "nuôi dưỡng, giơ lên" },
+  "instead": { ipa: "/ɪnˈsted/", pos: "adv", vn: "thay vào đó (instead of: thay vì)" },
+  "earn": { ipa: "/ɜːn/", pos: "v", vn: "kiếm (tiền), giành được" },
+  "earning": { ipa: "/ˈɜːnɪŋ/", pos: "v-ing", vn: "việc kiếm (tiền)" },
+  "safely": { ipa: "/ˈseɪfli/", pos: "adv", vn: "một cách an toàn" },
+  "daughter": { ipa: "/ˈdɔːtə(r)/", pos: "n", vn: "con gái" },
+  "forgot": { ipa: "/fəˈɡɒt/", pos: "v (past)", vn: "đã quên (quá khứ của forget)" },
+  "collect": { ipa: "/kəˈlekt/", pos: "v", vn: "thu gom, sưu tầm" },
+  "empty": { ipa: "/ˈempti/", pos: "adj/v", vn: "rỗng, trống không; đổ sạch" },
+  "cans": { ipa: "/kænz/", pos: "n (pl)", vn: "vỏ lon, hộp thiếc" },
+  "rarely": { ipa: "/ˈreəli/", pos: "adv", vn: "hiếm khi" },
+  "recognize": { ipa: "/ˈrekəɡnaɪz/", pos: "v", vn: "nhận ra, công nhận" },
+  "support": { ipa: "/səˈpɔːt/", pos: "v/n", vn: "hỗ trợ, ủng hộ, nuôi sống" },
+  "local": { ipa: "/ˈləʊkl/", pos: "adj", vn: "địa phương, gần nhà" },
+  "university": { ipa: "/ˌjuːnɪˈvɜːsəti/", pos: "n", vn: "trường đại học" },
+  "decided": { ipa: "/dɪˈsaɪdɪd/", pos: "v (past)", vn: "đã quyết định" },
+  "although": { ipa: "/ɔːlˈðəʊ/", pos: "conj", vn: "mặc dù" },
+  "task": { ipa: "/tɑːsk/", pos: "n", vn: "nhiệm vụ, công việc" },
+  "tasks": { ipa: "/tɑːsks/", pos: "n (pl)", vn: "các nhiệm vụ, phần việc" },
+  "finish": { ipa: "/ˈfɪnɪʃ/", pos: "v", vn: "hoàn thành, kết thúc" },
+  "finishing": { ipa: "/ˈfɪnɪʃɪŋ/", pos: "v-ing", vn: "việc hoàn thành" },
+  "finished": { ipa: "/ˈfɪnɪʃt/", pos: "v-ed/adj", vn: "đã hoàn thành" },
+  "reunion": { ipa: "/ˌriːˈjuːniən/", pos: "n", vn: "cuộc đoàn tụ, sum họp" },
+  "member": { ipa: "/ˈmembə(r)/", pos: "n", vn: "thành viên" },
+  "members": { ipa: "/ˈmembəz/", pos: "n (pl)", vn: "các thành viên" },
+  "crash": { ipa: "/kræʃ/", pos: "v/n", vn: "đâm sầm vào, va chạm" },
+  "crashes": { ipa: "/ˈkræʃɪz/", pos: "n/v", vn: "những vụ va chạm" },
+  "crashed": { ipa: "/kræʃt/", pos: "v (past)", vn: "đã đâm va vào" },
+  "gardening": { ipa: "/ˈɡɑːdnɪŋ/", pos: "n", vn: "việc làm vườn" },
+  "while": { ipa: "/waɪl/", pos: "conj", vn: "trong khi" },
+  "sofa": { ipa: "/ˈsəʊfə/", pos: "n", vn: "ghế sô-pha" },
+  "floor": { ipa: "/flɔː(r)/", pos: "n", vn: "sàn nhà, tầng" },
+  "news": { ipa: "/njuːz/", pos: "n", vn: "tin tức, thời sự" },
+  "grandpa": { ipa: "/ˈɡrænpɑː/", pos: "n", vn: "ông nội / ông ngoại" },
+  "busy": { ipa: "/ˈbɪzi/", pos: "adj", vn: "bận rộn" },
+  "lady": { ipa: "/ˈleɪdi/", pos: "n", vn: "quý cô, người phụ nữ" },
+  "peaceful": { ipa: "/ˈpiːsfl/", pos: "adj", vn: "yên bình, thanh bình" },
+  "mountainous": { ipa: "/ˈmaʊntənəs/", pos: "adj", vn: "thuộc vùng núi, nhiều núi" },
+  "province": { ipa: "/ˈprɒvɪns/", pos: "n", vn: "tỉnh" },
+  "hurry": { ipa: "/ˈhʌri/", pos: "n/v", vn: "sự vội vàng (in a hurry: đang vội)" },
+
+  // Grammar & Speaking Words
+  "train": { ipa: "/treɪn/", pos: "n/v", vn: "tàu hỏa; đào tạo" },
+  "leave": { ipa: "/liːv/", pos: "v", vn: "rời đi, khởi hành" },
+  "leaves": { ipa: "/liːvz/", pos: "v/n", vn: "khởi hành; những chiếc lá" },
+  "leaving": { ipa: "/ˈliːvɪŋ/", pos: "v-ing", vn: "đang rời đi, sẽ khởi hành" },
+  "knife": { ipa: "/naɪf/", pos: "n", vn: "con dao" },
+  "cut": { ipa: "/kʌt/", pos: "v", vn: "cắt, thái" },
+  "sharp": { ipa: "/ʃɑːp/", pos: "adj", vn: "sắc, bén" },
+  "enough": { ipa: "/ɪˈnʌf/", pos: "adv/det", vn: "đủ" },
+  "fiction": { ipa: "/ˈfɪkʃn/", pos: "n", vn: "truyện viễn tưởng, tiểu thuyết hư cấu" },
+  "usually": { ipa: "/ˈjuːʒuəli/", pos: "adv", vn: "thường xuyên" },
+  "begin": { ipa: "/bɪˈɡɪn/", pos: "v", vn: "bắt đầu" },
+  "begins": { ipa: "/bɪˈɡɪnz/", pos: "v", vn: "bắt đầu" },
+  "end": { ipa: "/end/", pos: "n/v", vn: "kết thúc, điểm cuối" },
+  "ends": { ipa: "/endz/", pos: "v", vn: "kết thúc" },
+  "exam": { ipa: "/ɪɡˈzæm/", pos: "n", vn: "kỳ thi, bài kiểm tra" },
+  "holiday": { ipa: "/ˈhɒlədeɪ/", pos: "n", vn: "kỳ nghỉ, ngày lễ" },
+  "already": { ipa: "/ɔːlˈredi/", pos: "adv", vn: "đã ... rồi" },
+  "booked": { ipa: "/bʊkt/", pos: "v-ed", vn: "đã đặt trước (vé/phòng)" },
+  "flight": { ipa: "/flaɪt/", pos: "n", vn: "chuyến bay" },
+  "ticket": { ipa: "/ˈtɪkɪt/", pos: "n", vn: "vé" },
+  "ride": { ipa: "/raɪd/", pos: "v", vn: "đạp (xe), lái (xe máy)" },
+  "angry": { ipa: "/ˈæŋɡri/", pos: "adj", vn: "tức giận" },
+  "rain": { ipa: "/reɪn/", pos: "v/n", vn: "mưa, cơn mưa" },
+  "kitchen": { ipa: "/ˈkɪtʃɪn/", pos: "n", vn: "nhà bếp" },
+  "evening": { ipa: "/ˈiːvnɪŋ/", pos: "n", vn: "buổi tối" },
+  "afternoon": { ipa: "/ˌɑːftəˈnuːn/", pos: "n", vn: "buổi chiều" },
+  "afternoons": { ipa: "/ˌɑːftəˈnuːnz/", pos: "n (pl)", vn: "các buổi chiều" },
+  "free": { ipa: "/friː/", pos: "adj", vn: "rảnh rỗi, miễn phí, tự do" },
+  "join": { ipa: "/dʒɔɪn/", pos: "v", vn: "tham gia, gia nhập" },
+  "idea": { ipa: "/aɪˈdɪə/", pos: "n", vn: "ý tưởng, ý kiến" },
+  "ideas": { ipa: "/aɪˈdɪəz/", pos: "n (pl)", vn: "những ý tưởng" },
+  "dinner": { ipa: "/ˈdɪnə(r)/", pos: "n", vn: "bữa tối" },
+  "definitely": { ipa: "/ˈdefɪnətli/", pos: "adv", vn: "chắc chắn rồi, hoàn toàn" },
+  "sometimes": { ipa: "/ˈsʌmtaɪmz/", pos: "adv", vn: "thỉnh thoảng" },
+  "studies": { ipa: "/ˈstʌdiz/", pos: "v/n", vn: "học tập; các nghiên cứu" },
+
+  // Reading Passage 1: Tiger Parenting
+  "tiger": { ipa: "/ˈtaɪɡə(r)/", pos: "n", vn: "con hổ (tiger parenting: cách nuôi dạy con nghiêm khắc kiểu hổ)" },
+  "parenting": { ipa: "/ˈpeərəntɪŋ/", pos: "n", vn: "việc nuôi dạy con cái" },
+  "strict": { ipa: "/strɪkt/", pos: "adj", vn: "nghiêm khắc, khắt khe" },
+  "style": { ipa: "/staɪl/", pos: "n", vn: "phong cách, kiểu" },
+  "styles": { ipa: "/staɪlz/", pos: "n (pl)", vn: "các phong cách" },
+  "pushes": { ipa: "/ˈpʊʃɪz/", pos: "v", vn: "thúc ép, đẩy" },
+  "excel": { ipa: "/ɪkˈsel/", pos: "v", vn: "xuất sắc, vượt trội" },
+  "academically": { ipa: "/ˌækəˈdemɪkli/", pos: "adv", vn: "về mặt học thuật, học tập" },
+  "cost": { ipa: "/kɒst/", pos: "n/v", vn: "chi phí, cái giá (at all costs: bằng mọi giá)" },
+  "costs": { ipa: "/kɒsts/", pos: "n (pl)", vn: "chi phí (at all costs: bằng mọi giá)" },
+  "price": { ipa: "/praɪs/", pos: "n", vn: "giá cả" },
+  "prices": { ipa: "/ˈpraɪsɪz/", pos: "n (pl)", vn: "giá cả" },
+  "expense": { ipa: "/ɪkˈspens/", pos: "n", vn: "chi phí, sự tốn kém" },
+  "expenses": { ipa: "/ɪkˈspensɪz/", pos: "n (pl)", vn: "các khoản chi phí" },
+  "specifically": { ipa: "/spəˈsɪfɪkli/", pos: "adv", vn: "cụ thể là, đặc biệt là" },
+  "tend": { ipa: "/tend/", pos: "v", vn: "có xu hướng" },
+  "micromanage": { ipa: "/ˌmaɪkrəʊˈmænɪdʒ/", pos: "v", vn: "quản lý chi li, kiểm soát từng chút một" },
+  "ensuring": { ipa: "/ɪnˈʃʊərɪŋ/", pos: "v-ing", vn: "đảm bảo rằng" },
+  "meet": { ipa: "/miːt/", pos: "v", vn: "đáp ứng, gặp gỡ" },
+  "meeting": { ipa: "/ˈmiːtɪŋ/", pos: "v-ing/n", vn: "đang gặp gỡ; cuộc họp" },
+  "meets": { ipa: "/miːts/", pos: "v", vn: "gặp gỡ, đáp ứng" },
+  "expectation": { ipa: "/ˌekspekˈteɪʃn/", pos: "n", vn: "sự kỳ vọng" },
+  "expectations": { ipa: "/ˌekspekˈteɪʃnz/", pos: "n (pl)", vn: "những kỳ vọng" },
+  "room": { ipa: "/ruːm/", pos: "n", vn: "căn phòng; khoảng trống/cơ hội (no room for: không có chỗ cho)" },
+  "negotiate": { ipa: "/nɪˈɡəʊʃieɪt/", pos: "v", vn: "thương lượng, đàm phán" },
+  "planned": { ipa: "/plænd/", pos: "v-ed", vn: "được lên kế hoạch" },
+  "respond": { ipa: "/rɪˈspɒnd/", pos: "v", vn: "phản hồi, đáp lại" },
+  "manner": { ipa: "/ˈmænə(r)/", pos: "n", vn: "cách thức, thái độ" },
+  "enforces": { ipa: "/ɪnˈfɔːsɪz/", pos: "v", vn: "áp đặt, thi hành" },
+  "rule": { ipa: "/ruːl/", pos: "n/v", vn: "quy tắc, luật lệ" },
+  "rules": { ipa: "/ruːlz/", pos: "n (pl)", vn: "các quy tắc, nội quy" },
+  "control": { ipa: "/kənˈtrəʊl/", pos: "n/v", vn: "quyền kiểm soát; kiểm soát" },
+  "controls": { ipa: "/kənˈtrəʊlz/", pos: "v/n", vn: "kiểm soát, điều tiết" },
+  "power": { ipa: "/ˈpaʊə(r)/", pos: "n", vn: "quyền lực, sức mạnh" },
+  "differential": { ipa: "/ˌdɪfəˈrenʃl/", pos: "n/adj", vn: "sự chênh lệch, khác biệt" },
+  "prevents": { ipa: "/prɪˈvents/", pos: "v", vn: "ngăn cản" },
+  "prevent": { ipa: "/prɪˈvent/", pos: "v", vn: "ngăn chặn, ngăn cản" },
+  "open": { ipa: "/ˈəʊpən/", pos: "adj/v", vn: "cởi mở; mở ra" },
+  "conversation": { ipa: "/ˌkɒnvəˈseɪʃn/", pos: "n", vn: "cuộc trò chuyện" },
+  "conversations": { ipa: "/ˌkɒnvəˈseɪʃnz/", pos: "n (pl)", vn: "những cuộc trò chuyện" },
+  "street": { ipa: "/striːt/", pos: "n", vn: "đường phố (one-way street: đường một chiều)" },
+  "reward": { ipa: "/rɪˈwɔːd/", pos: "n/v", vn: "phần thưởng; thưởng" },
+  "positive": { ipa: "/ˈpɒzətɪv/", pos: "adj", vn: "tích cực" },
+  "behavior": { ipa: "/bɪˈheɪvjə(r)/", pos: "n", vn: "hành vi, cách cư xử (Anh-Mỹ)" },
+  "behaviour": { ipa: "/bɪˈheɪvjə(r)/", pos: "n", vn: "hành vi, cách cư xử (Anh-Anh)" },
+  "discipline": { ipa: "/ˈdɪsəplɪn/", pos: "n/v", vn: "kỷ luật, sự trừng phạt" },
+  "negative": { ipa: "/ˈneɡətɪv/", pos: "adj", vn: "tiêu cực" },
+  "grew": { ipa: "/ɡruː/", pos: "v (past)", vn: "đã lớn lên (quá khứ của grow)" },
+  "lack": { ipa: "/læk/", pos: "v/n", vn: "thiếu, sự thiếu hụt" },
+  "nurturing": { ipa: "/ˈnɜːtʃərɪŋ/", pos: "adj/v", vn: "nuôi dưỡng, chăm sóc ân cần" },
+  "loving": { ipa: "/ˈlʌvɪŋ/", pos: "adj", vn: "yêu thương, trìu mến" },
+  "environment": { ipa: "/ɪnˈvaɪrənmənt/", pos: "n", vn: "môi trường" },
+  "overly": { ipa: "/ˈəʊvəli/", pos: "adv", vn: "quá mức" },
+  "punitive": { ipa: "/ˈpjuːnətɪv/", pos: "adj", vn: "mang tính trừng phạt" },
+  "cause": { ipa: "/kɔːz/", pos: "v/n", vn: "gây ra; nguyên nhân" },
+  "poor": { ipa: "/pɔː(r)/", pos: "adj", vn: "kém, tồi tệ, nghèo" },
+  "outcome": { ipa: "/ˈaʊtkʌm/", pos: "n", vn: "kết quả, hậu quả" },
+  "outcomes": { ipa: "/ˈaʊtkʌmz/", pos: "n (pl)", vn: "các kết quả, hệ quả" },
+  "increasing": { ipa: "/ɪnˈkriːsɪŋ/", pos: "v-ing/adj", vn: "làm gia tăng" },
+  "risk": { ipa: "/rɪsk/", pos: "n", vn: "rủi ro, nguy cơ" },
+  "risks": { ipa: "/rɪsks/", pos: "n (pl)", vn: "các nguy cơ, rủi ro" },
+  "anxiety": { ipa: "/æŋˈzaɪəti/", pos: "n", vn: "sự lo âu, chứng lo âu" },
+  "self-esteem": { ipa: "/ˌself ɪˈstiːm/", pos: "n", vn: "lòng tự trọng" },
+  "depression": { ipa: "/dɪˈpreʃn/", pos: "n", vn: "chứng trầm cảm" },
+  "selfharm": { ipa: "/ˌself ˈhɑːm/", pos: "n", vn: "hành vi tự làm hại bản thân" },
+  "furthermore": { ipa: "/ˌfɜːðəˈmɔː(r)/", pos: "adv", vn: "hơn nữa, vả lại" },
+  "social": { ipa: "/ˈsəʊʃl/", pos: "adj", vn: "thuộc xã hội, giao tiếp xã hội" },
+  "skill": { ipa: "/skɪl/", pos: "n", vn: "kỹ năng" },
+  "skills": { ipa: "/skɪlz/", pos: "n (pl)", vn: "các kỹ năng" },
+  "similarly": { ipa: "/ˈsɪmələli/", pos: "adv", vn: "tương tự như vậy" },
+  "therefore": { ipa: "/ˈðeəfɔː(r)/", pos: "adv", vn: "do đó, vì vậy" },
+  "prevented": { ipa: "/prɪˈventɪd/", pos: "v-ed", vn: "bị ngăn cản" },
+  "peer": { ipa: "/pɪə(r)/", pos: "n", vn: "bạn đồng trang lứa" },
+  "peers": { ipa: "/pɪəz/", pos: "n (pl)", vn: "bạn bè đồng trang lứa" },
+  "favor": { ipa: "/ˈfeɪvə(r)/", pos: "n", vn: "sự ủng hộ (in favor of: thiên về, ưu tiên)" },
+  "studying": { ipa: "/ˈstʌdiɪŋ/", pos: "v-ing", vn: "việc học hành" },
+  "miss": { ipa: "/mɪs/", pos: "v", vn: "bỏ lỡ, nhớ (miss out on: bỏ lỡ cơ hội)" },
+  "achieve": { ipa: "/əˈtʃiːv/", pos: "v", vn: "đạt được" },
+  "opportunity": { ipa: "/ˌɒpəˈtjuːnəti/", pos: "n", vn: "cơ hội" },
+  "opportunities": { ipa: "/ˌɒpəˈtjuːnətiz/", pos: "n (pl)", vn: "những cơ hội" },
+  "socialize": { ipa: "/ˈsəʊʃəlaɪz/", pos: "v", vn: "giao lưu, hòa nhập xã hội" },
+  "establish": { ipa: "/ɪˈstæblɪʃ/", pos: "v", vn: "thiết lập, xây dựng" },
+  "meaningful": { ipa: "/ˈmiːnɪŋfl/", pos: "adj", vn: "có ý nghĩa, sâu sắc" },
+  "relationship": { ipa: "/rɪˈleɪʃnʃɪp/", pos: "n", vn: "mối quan hệ" },
+  "relationships": { ipa: "/rɪˈleɪʃnʃɪps/", pos: "n (pl)", vn: "các mối quan hệ" },
+  "response": { ipa: "/rɪˈspɒns/", pos: "n", vn: "sự phản ứng, đáp lại" },
+  "pattern": { ipa: "/ˈpætn/", pos: "n", vn: "khuôn mẫu, kiểu mẫu" },
+  "patterns": { ipa: "/ˈpætnz/", pos: "n (pl)", vn: "các khuôn mẫu, nếp sống" },
+  "passed": { ipa: "/pɑːst/", pos: "v-ed", vn: "được truyền lại (pass on: truyền lại)" },
+  "including": { ipa: "/ɪnˈkluːdɪŋ/", pos: "prep", vn: "bao gồm cả" },
+  "containing": { ipa: "/kənˈteɪnɪŋ/", pos: "v-ing", vn: "chứa đựng" },
+  "comprising": { ipa: "/kəmˈpraɪzɪŋ/", pos: "v-ing", vn: "bao gồm (cấu thành)" },
+  "involving": { ipa: "/ɪnˈvɒlvɪŋ/", pos: "v-ing", vn: "liên quan đến" },
+  "childhood": { ipa: "/ˈtʃaɪldhʊd/", pos: "n", vn: "thời thơ ấu" },
+  "trauma": { ipa: "/ˈtrɔːmə/", pos: "n", vn: "sang chấn tâm lý, tổn thương tinh thần" },
+  "reflection": { ipa: "/rɪˈflekʃn/", pos: "n", vn: "sự suy ngẫm, phản chiếu" },
+  "well-intentioned": { ipa: "/ˌwel ɪnˈtenʃnd/", pos: "adj", vn: "có ý tốt, thiện chí" },
+  "acknowledge": { ipa: "/əkˈnɒlɪdʒ/", pos: "v", vn: "thừa nhận, công nhận" },
+  "challenging": { ipa: "/ˈtʃælɪndʒɪŋ/", pos: "adj", vn: "đầy thử thách, khó khăn" },
+  "uncomfortable": { ipa: "/ʌnˈkʌmftəbl/", pos: "adj", vn: "không thoải mái, gượng gạo" },
+  "strange": { ipa: "/streɪndʒ/", pos: "adj", vn: "kỳ lạ, xa lạ" },
+  "avoid": { ipa: "/əˈvɔɪd/", pos: "v", vn: "tránh né" },
+  "avoids": { ipa: "/əˈvɔɪdz/", pos: "v", vn: "tránh" },
+  "approach": { ipa: "/əˈprəʊtʃ/", pos: "v/n", vn: "tiếp cận, giải quyết (cách tiếp cận)" },
+  "address": { ipa: "/əˈdres/", pos: "v/n", vn: "giải quyết, xử lý; địa chỉ" },
+  "solve": { ipa: "/sɒlv/", pos: "v", vn: "giải quyết (vấn đề)" },
+  "differently": { ipa: "/ˈdɪfrəntli/", pos: "adv", vn: "một cách khác biệt" },
+  "compassion": { ipa: "/kəmˈpæʃn/", pos: "n", vn: "lòng trắc ẩn, sự cảm thông" },
+  "provide": { ipa: "/prəˈvaɪd/", pos: "v", vn: "cung cấp, mang lại" },
+  "provides": { ipa: "/prəˈvaɪdz/", pos: "v", vn: "cung cấp, đem lại" },
+  "courage": { ipa: "/ˈkʌrɪdʒ/", pos: "n", vn: "lòng can đảm, sự dũng cảm" },
+  "interacting": { ipa: "/ˌɪntərˈæktɪŋ/", pos: "v-ing", vn: "tương tác, giao tiếp" },
+  "hopefully": { ipa: "/ˈhəʊpfəli/", pos: "adv", vn: "hy vọng rằng" },
+  "healing": { ipa: "/ˈhiːlɪŋ/", pos: "adj/n", vn: "chữa lành" },
+
+  // Reading Passage 2: Marriage & Timing
+  "marriage": { ipa: "/ˈmærɪdʒ/", pos: "n", vn: "hôn nhân, cuộc hôn nhân" },
+  "timing": { ipa: "/ˈtaɪmɪŋ/", pos: "n", vn: "thời điểm, sự chọn thời điểm" },
+  "society": { ipa: "/səˈsaɪəti/", pos: "n", vn: "xã hội" },
+  "pressure": { ipa: "/ˈpreʃə(r)/", pos: "n", vn: "áp lực" },
+  "individual": { ipa: "/ˌɪndɪˈvɪdʒuəl/", pos: "n/adj", vn: "cá nhân" },
+  "individuals": { ipa: "/ˌɪndɪˈvɪdʒuəlz/", pos: "n (pl)", vn: "các cá nhân" },
+  "married": { ipa: "/ˈmærid/", pos: "adj", vn: "đã kết hôn (get married: kết hôn)" },
+  "marry": { ipa: "/ˈmæri/", pos: "v", vn: "kết hôn, cưới" },
+  "reason": { ipa: "/ˈriːzn/", pos: "n", vn: "lý do" },
+  "reasons": { ipa: "/ˈriːznz/", pos: "n (pl)", vn: "những lý do" },
+  "gender": { ipa: "/ˈdʒendə(r)/", pos: "n", vn: "giới tính" },
+  "genders": { ipa: "/ˈdʒendəz/", pos: "n (pl)", vn: "các giới" },
+  "access": { ipa: "/ˈækses/", pos: "n/v", vn: "sự tiếp cận; truy cập" },
+  "higher": { ipa: "/ˈhaɪə(r)/", pos: "adj", vn: "cao hơn (higher education: giáo dục đại học)" },
+  "education": { ipa: "/ˌedʒuˈkeɪʃn/", pos: "n", vn: "giáo dục" },
+  "educational": { ipa: "/ˌedʒuˈkeɪʃənl/", pos: "adj", vn: "thuộc về giáo dục" },
+  "choosing": { ipa: "/ˈtʃuːzɪŋ/", pos: "v-ing", vn: "đang lựa chọn" },
+  "choose": { ipa: "/tʃuːz/", pos: "v", vn: "chọn, lựa chọn" },
+  "focus": { ipa: "/ˈfəʊkəs/", pos: "v/n", vn: "tập trung" },
+  "career": { ipa: "/kəˈrɪə(r)/", pos: "n", vn: "sự nghiệp" },
+  "careers": { ipa: "/kəˈrɪəz/", pos: "n (pl)", vn: "sự nghiệp" },
+  "delaying": { ipa: "/dɪˈleɪɪŋ/", pos: "v-ing", vn: "trì hoãn" },
+  "fact": { ipa: "/fækt/", pos: "n", vn: "sự thật, thực tế" },
+  "alone": { ipa: "/əˈləʊn/", pos: "adv/adj", vn: "một mình" },
+  "level": { ipa: "/ˈlevl/", pos: "n", vn: "mức độ, trình độ" },
+  "levels": { ipa: "/ˈlevlz/", pos: "n (pl)", vn: "các mức độ" },
+  "independence": { ipa: "/ˌɪndɪˈpendəns/", pos: "n", vn: "sự độc lập, tự lập" },
+  "independent": { ipa: "/ˌɪndɪˈpendənt/", pos: "adj", vn: "độc lập, tự chủ" },
+  "commit": { ipa: "/kəˈmɪt/", pos: "v", vn: "cam kết, gắn bó lâu dài" },
+  "commitment": { ipa: "/kəˈmɪtmənt/", pos: "n", vn: "sự cam kết, ràng buộc" },
+  "partner": { ipa: "/ˈpɑːtnə(r)/", pos: "n", vn: "bạn đời, đối tác" },
+  "women": { ipa: "/ˈwɪmɪn/", pos: "n (pl)", vn: "phụ nữ (số nhiều của woman)" },
+  "particular": { ipa: "/pəˈtɪkjələ(r)/", pos: "adj", vn: "cụ thể (in particular: đặc biệt là)" },
+  "urge": { ipa: "/ɜːdʒ/", pos: "n/v", vn: "sự thôi thúc; thúc giục" },
+  "youthful": { ipa: "/ˈjuːθfl/", pos: "adj", vn: "trẻ trung, tuổi trẻ" },
+  "pursuing": { ipa: "/pəˈsjuːɪŋ/", pos: "v-ing", vn: "theo đuổi" },
+  "financially": { ipa: "/faɪˈnænʃəli/", pos: "adv", vn: "về mặt tài chính" },
+  "financial": { ipa: "/faɪˈnænʃl/", pos: "adj", vn: "thuộc về tài chính" },
+  "stability": { ipa: "/stəˈbɪləti/", pos: "n", vn: "sự ổn định" },
+  "stable": { ipa: "/ˈsteɪbl/", pos: "adj", vn: "ổn định, vững vàng" },
+  "factor": { ipa: "/ˈfæktə(r)/", pos: "n", vn: "nhân tố, yếu tố" },
+  "twenties": { ipa: "/ˈtwentiz/", pos: "n (pl)", vn: "độ tuổi đôi mươi (20–29)" },
+  "run": { ipa: "/rʌn/", pos: "v", vn: "điều hành, quản lý (run a home: quán xuyến gia đình); chạy" },
+  "fulfill": { ipa: "/fʊlˈfɪl/", pos: "v", vn: "hoàn thành, thực hiện trọn vẹn" },
+  "responsibilities": { ipa: "/rɪˌspɒnsəˈbɪlətiz/", pos: "n (pl)", vn: "các trách nhiệm, bổn phận" },
+  "organizing": { ipa: "/ˈɔːɡənaɪzɪŋ/", pos: "v-ing", vn: "việc tổ chức" },
+  "wedding": { ipa: "/ˈwedɪŋ/", pos: "n", vn: "đám cưới, lễ cưới" },
+  "weddings": { ipa: "/ˈwedɪŋz/", pos: "n (pl)", vn: "các đám cưới" },
+  "expensive": { ipa: "/ɪkˈspensɪv/", pos: "adj", vn: "đắt đỏ, tốn kém" },
+  "effort": { ipa: "/ˈefət/", pos: "n", vn: "nỗ lực, công sức" },
+  "detrimental": { ipa: "/ˌdetrɪˈmentl/", pos: "adj", vn: "có hại, bất lợi" },
+  "tying": { ipa: "/ˈtaɪɪŋ/", pos: "v-ing", vn: "buộc (tie the knot: kết hôn)" },
+  "knot": { ipa: "/nɒt/", pos: "n", vn: "nút thắt (tie the knot: kết hôn)" },
+  "couple": { ipa: "/ˈkʌpl/", pos: "n", vn: "cặp đôi, vợ chồng" },
+  "couples": { ipa: "/ˈkʌplz/", pos: "n (pl)", vn: "các cặp đôi" },
+  "prefer": { ipa: "/prɪˈfɜː(r)/", pos: "v", vn: "thích hơn, ưa chuộng hơn" },
+  "figure": { ipa: "/ˈfɪɡə(r)/", pos: "v/n", vn: "tìm hiểu, nhận ra (figure out); con số" },
+  "suit": { ipa: "/suːt/", pos: "v/n", vn: "phù hợp với; bộ com-lê" },
+  "especially": { ipa: "/ɪˈspeʃəli/", pos: "adv", vn: "đặc biệt là" },
+  "possible": { ipa: "/ˈpɒsəbl/", pos: "adj", vn: "có thể, khả thi" },
+  "accepts": { ipa: "/əkˈsepts/", pos: "v", vn: "chấp nhận" },
+  "acceptable": { ipa: "/əkˈseptəbl/", pos: "adj", vn: "có thể chấp nhận được" },
+  "sort": { ipa: "/sɔːt/", pos: "n", vn: "loại, kiểu (sorts of: các kiểu)" },
+  "sorts": { ipa: "/sɔːts/", pos: "n (pl)", vn: "các loại, kiểu" },
+  "arrangement": { ipa: "/əˈreɪndʒmənt/", pos: "n", vn: "sự sắp xếp, hình thức chung sống" },
+  "arrangements": { ipa: "/əˈreɪndʒmənts/", pos: "n (pl)", vn: "các hình thức sắp xếp" },
+  "postponed": { ipa: "/pəˈspəʊnd/", pos: "v-ed", vn: "được trì hoãn" },
+  "terrible": { ipa: "/ˈterəbl/", pos: "adj", vn: "tồi tệ, khủng khiếp" },
+  "race": { ipa: "/reɪs/", pos: "v/n", vn: "đua, chạy đua; cuộc đua" },
+  "move": { ipa: "/muːv/", pos: "v/n", vn: "di chuyển, chuyển đi" },
+  "schooling": { ipa: "/ˈskuːlɪŋ/", pos: "n", vn: "việc học hành ở trường" },
+  "hurt": { ipa: "/hɜːt/", pos: "v", vn: "làm tổn thương, gây hại" },
+  "seeking": { ipa: "/ˈsiːkɪŋ/", pos: "v-ing", vn: "tìm kiếm" },
+  "males": { ipa: "/meɪlz/", pos: "n (pl)", vn: "nam giới" },
+  "considered": { ipa: "/kənˈsɪdəd/", pos: "v-ed", vn: "được coi là" },
+  "pricey": { ipa: "/ˈpraɪsi/", pos: "adj", vn: "đắt đỏ" },
+  "optimal": { ipa: "/ˈɒptɪml/", pos: "adj", vn: "tối ưu, tốt nhất" },
+
+  // 15-Minute & 45-Minute Test Words
+  "abroad": { ipa: "/əˈbrɔːd/", pos: "adv", vn: "ở nước ngoài, ra nước ngoài" },
+  "improve": { ipa: "/ɪmˈpruːv/", pos: "v", vn: "cải thiện, nâng cao" },
+  "bother": { ipa: "/ˈbɒðə(r)/", pos: "v", vn: "làm phiền" },
+  "letter": { ipa: "/ˈletə(r)/", pos: "n", vn: "bức thư, chữ cái" },
+  "painted": { ipa: "/ˈpeɪntɪd/", pos: "v-ed", vn: "được sơn lại" },
+  "classmates": { ipa: "/ˈklɑːsmeɪts/", pos: "n (pl)", vn: "bạn cùng lớp" },
+  "practise": { ipa: "/ˈpræktɪs/", pos: "v", vn: "luyện tập, thực hành" },
+  "hardly": { ipa: "/ˈhɑːdli/", pos: "adv", vn: "hầu như không (hardly ever: hầu như không bao giờ)" },
+  "visits": { ipa: "/ˈvɪzɪts/", pos: "v/n", vn: "thăm, đến thăm" },
+  "minibus": { ipa: "/ˈmɪnibʌs/", pos: "n", vn: "xe buýt nhỏ" },
+  "island": { ipa: "/ˈaɪlənd/", pos: "n", vn: "hòn đảo" },
+  "returning": { ipa: "/rɪˈtɜːnɪŋ/", pos: "v-ing", vn: "đang quay trở về" },
+  "returns": { ipa: "/rɪˈtɜːnz/", pos: "v", vn: "quay trở về" },
+  "client": { ipa: "/ˈklaɪənt/", pos: "n", vn: "khách hàng" },
+  "clients": { ipa: "/ˈklaɪənts/", pos: "n (pl)", vn: "các khách hàng" },
+  "criticizing": { ipa: "/ˈkrɪtɪsaɪzɪŋ/", pos: "v-ing", vn: "chỉ trích, phê bình" },
+  "criticizes": { ipa: "/ˈkrɪtɪsaɪzɪz/", pos: "v", vn: "chỉ trích" },
+  "seldom": { ipa: "/ˈseldəm/", pos: "adv", vn: "hiếm khi" },
+  "supermarket": { ipa: "/ˈsuːpəmɑːkɪt/", pos: "n", vn: "siêu thị" },
+  "summer": { ipa: "/ˈsʌmə(r)/", pos: "n", vn: "mùa hè" },
+  "trash": { ipa: "/træʃ/", pos: "n", vn: "rác thải" },
+  "sensitive": { ipa: "/ˈsensətɪv/", pos: "adj", vn: "nhạy cảm" },
+  "aware": { ipa: "/əˈweə(r)/", pos: "adj", vn: "nhận thức, biết rõ (be aware of)" },
+  "sympathize": { ipa: "/ˈsɪmpəθaɪz/", pos: "v", vn: "thông cảm, đồng cảm" },
+  "dispirit": { ipa: "/dɪˈspɪrɪt/", pos: "v", vn: "làm nản lòng, làm mất tinh thần" },
+  "persuade": { ipa: "/pəˈsweɪd/", pos: "v", vn: "thuyết phục" },
+  "troubles": { ipa: "/ˈtrʌblz/", pos: "n (pl)", vn: "những rắc rối, khó khăn" },
+  "inspire": { ipa: "/ɪnˈspaɪə(r)/", pos: "v", vn: "truyền cảm hứng" },
+  "enhance": { ipa: "/ɪnˈhɑːns/", pos: "v", vn: "nâng cao, tăng cường" },
+  "brighten": { ipa: "/ˈbraɪtn/", pos: "v", vn: "làm tươi sáng, làm vui lên" },
+  "discourage": { ipa: "/dɪsˈkʌrɪdʒ/", pos: "v", vn: "làm nản lòng, ngăn cản" },
+  "basic": { ipa: "/ˈbeɪsɪk/", pos: "adj", vn: "cơ bản" },
+  "adult": { ipa: "/ˈædʌlt/", pos: "n/adj", vn: "người trưởng thành" },
+  "fundamental": { ipa: "/ˌfʌndəˈmentl/", pos: "adj", vn: "cơ bản, nền tảng" },
+  "vital": { ipa: "/ˈvaɪtl/", pos: "adj", vn: "thiết yếu, sống còn" },
+  "elementary": { ipa: "/ˌelɪˈmentri/", pos: "adj", vn: "sơ cấp, cơ bản" },
+  "decision-maker": { ipa: "/dɪˈsɪʒn meɪkə(r)/", pos: "n", vn: "người đưa ra quyết định" },
+  "whenever": { ipa: "/wenˈevə(r)/", pos: "conj", vn: "bất cứ khi nào" },
+  "husband": { ipa: "/ˈhʌzbənd/", pos: "n", vn: "người chồng" },
+  "wife": { ipa: "/waɪf/", pos: "n", vn: "người vợ" },
+  "wives": { ipa: "/waɪvz/", pos: "n (pl)", vn: "những người vợ" },
+  "tidy": { ipa: "/ˈtaɪdi/", pos: "v/adj", vn: "dọn dẹp gọn gàng; ngăn nắp" },
+  "tidying": { ipa: "/ˈtaɪdiɪŋ/", pos: "v-ing", vn: "đang dọn dẹp" },
+  "tidies": { ipa: "/ˈtaɪdiz/", pos: "v", vn: "dọn dẹp" },
+  "complains": { ipa: "/kəmˈpleɪnz/", pos: "v", vn: "phàn nàn" },
+  "advice": { ipa: "/ədˈvaɪs/", pos: "n", vn: "lời khuyên" },
+  "wealthy": { ipa: "/ˈwelθi/", pos: "adj", vn: "giàu có (lỗi sai của danh từ wealth)" },
+
+  // 45-Minute Test Reading Passages
+  "aspect": { ipa: "/ˈæspekt/", pos: "n", vn: "khía cạnh, mặt" },
+  "well-being": { ipa: "/ˌwel ˈbiːɪŋ/", pos: "n", vn: "sức khỏe và hạnh phúc" },
+  "relative": { ipa: "/ˈrelətɪv/", pos: "n/adj", vn: "họ hàng, người thân" },
+  "relatives": { ipa: "/ˈrelətɪvz/", pos: "n (pl)", vn: "những người họ hàng, thân nhân" },
+  "intend": { ipa: "/ɪnˈtend/", pos: "v", vn: "dự định" },
+  "pretend": { ipa: "/prɪˈtend/", pos: "v", vn: "giả vờ" },
+  "attend": { ipa: "/əˈtend/", pos: "v", vn: "tham dự" },
+  "sense": { ipa: "/sens/", pos: "n", vn: "cảm giác, ý thức" },
+  "belonging": { ipa: "/bɪˈlɒŋɪŋ/", pos: "n", vn: "sự gắn bó, cảm giác thuộc về" },
+  "humour": { ipa: "/ˈhjuːmə(r)/", pos: "n", vn: "sự hài hước" },
+  "purpose": { ipa: "/ˈpɜːpəs/", pos: "n", vn: "mục đích" },
+  "happiness": { ipa: "/ˈhæpinəs/", pos: "n", vn: "niềm hạnh phúc" },
+  "research": { ipa: "/rɪˈsɜːtʃ/", pos: "n/v", vn: "nghiên cứu" },
+  "shown": { ipa: "/ʃəʊn/", pos: "v-pp", vn: "đã chỉ ra, cho thấy" },
+  "resilient": { ipa: "/rɪˈzɪliənt/", pos: "adj", vn: "kiên cường, mau phục hồi" },
+  "behavioral": { ipa: "/bɪˈheɪvjərəl/", pos: "adj", vn: "thuộc về hành vi" },
+  "problem": { ipa: "/ˈprɒbləm/", pos: "n", vn: "vấn đề" },
+  "problems": { ipa: "/ˈprɒbləmz/", pos: "n (pl)", vn: "các vấn đề" },
+  "unfortunately": { ipa: "/ʌnˈfɔːtʃənətli/", pos: "adv", vn: "không may thay" },
+  "conflict": { ipa: "/ˈkɒnflɪkt/", pos: "n", vn: "xung đột, mâu thuẫn" },
+  "stress": { ipa: "/stres/", pos: "n/v", vn: "căng thẳng; nhấn mạnh" },
+  "impact": { ipa: "/ˈɪmpækt/", pos: "v/n", vn: "tác động, ảnh hưởng" },
+  "mental": { ipa: "/ˈmentl/", pos: "adj", vn: "thuộc tinh thần, tâm lý" },
+  "health": { ipa: "/helθ/", pos: "n", vn: "sức khỏe" },
+  "structure": { ipa: "/ˈstrʌktʃə(r)/", pos: "n", vn: "cấu trúc, cơ cấu" },
+  "divorce": { ipa: "/dɪˈvɔːs/", pos: "n/v", vn: "sự ly hôn; ly hôn" },
+  "remarriage": { ipa: "/ˌriːˈmærɪdʒ/", pos: "n", vn: "sự tái hôn" },
+  "particularly": { ipa: "/pəˈtɪkjələli/", pos: "adv", vn: "đặc biệt là" },
+  "invest": { ipa: "/ɪnˈvest/", pos: "v", vn: "đầu tư, dành ra" },
+  "maintaining": { ipa: "/meɪnˈteɪnɪŋ/", pos: "v-ing", vn: "duy trì, gìn giữ" },
+  "quality": { ipa: "/ˈkwɒləti/", pos: "n", vn: "chất lượng" },
+  "engaging": { ipa: "/ɪnˈɡeɪdʒɪŋ/", pos: "v-ing", vn: "tham gia vào" },
+  "toward": { ipa: "/təˈwɔːd/", pos: "prep", vn: "đối với, hướng về" },
+  "essential": { ipa: "/ɪˈsenʃl/", pos: "adj", vn: "thiết yếu, cốt lõi" },
+  "tiny": { ipa: "/ˈtaɪni/", pos: "adj", vn: "nhỏ bé, tí hon" },
+  "numerous": { ipa: "/ˈnjuːmərəs/", pos: "adj", vn: "rất nhiều, vô số" },
+  "contribute": { ipa: "/kənˈtrɪbjuːt/", pos: "v", vn: "đóng góp, góp phần" },
+  "overall": { ipa: "/ˌəʊvərˈɔːl/", pos: "adj/adv", vn: "toàn diện, tổng thể" },
+  "role": { ipa: "/rəʊl/", pos: "n", vn: "vai trò" },
+  "lay": { ipa: "/leɪ/", pos: "v", vn: "đặt, xây dựng (lay the foundations: đặt nền móng)" },
+  "foundations": { ipa: "/faʊnˈdeɪʃnz/", pos: "n (pl)", vn: "nền móng, nền tảng" },
+  "probably": { ipa: "/ˈprɒbəbli/", pos: "adv", vn: "có lẽ, có thể" },
+  "cooperate": { ipa: "/kəʊˈɒpəreɪt/", pos: "v", vn: "hợp tác, phối hợp" },
+  "turns": { ipa: "/tɜːnz/", pos: "n (pl)", vn: "lượt (take turns: thay phiên nhau)" },
+  "model": { ipa: "/ˈmɒdl/", pos: "n", vn: "tấm gương, hình mẫu (role model: hình mẫu)" },
+  "cope": { ipa: "/kəʊp/", pos: "v", vn: "đối phó, đương đầu (cope with)" },
+  "feeling": { ipa: "/ˈfiːlɪŋ/", pos: "n", vn: "cảm xúc, cảm giác" },
+  "feelings": { ipa: "/ˈfiːlɪŋz/", pos: "n (pl)", vn: "những cảm xúc" },
+  "frustration": { ipa: "/frʌˈstreɪʃn/", pos: "n", vn: "sự bực bội, thất vọng" },
+  "distress": { ipa: "/dɪˈstres/", pos: "n", vn: "nỗi buồn phiền, đau khổ" },
+  "influences": { ipa: "/ˈɪnfluənsɪz/", pos: "v/n", vn: "ảnh hưởng đến" },
+  "influence": { ipa: "/ˈɪnfluəns/", pos: "n/v", vn: "sự ảnh hưởng; ảnh hưởng" },
+  "regulates": { ipa: "/ˈreɡjuleɪts/", pos: "v", vn: "điều tiết, kiểm soát" },
+  "emotion": { ipa: "/ɪˈməʊʃn/", pos: "n", vn: "cảm xúc" },
+  "emotions": { ipa: "/ɪˈməʊʃnz/", pos: "n (pl)", vn: "các cảm xúc" },
+  "exercise": { ipa: "/ˈeksəsaɪz/", pos: "v/n", vn: "tập thể dục; bài tập" },
+  "affects": { ipa: "/əˈfekts/", pos: "v", vn: "ảnh hưởng đến" },
+  "difference": { ipa: "/ˈdɪfrəns/", pos: "n", vn: "sự khác biệt" },
+  "differences": { ipa: "/ˈdɪfrənsɪz/", pos: "n (pl)", vn: "những điểm khác biệt" },
+  "ability": { ipa: "/əˈbɪləti/", pos: "n", vn: "khả năng, năng lực" },
+  "wears": { ipa: "/weəz/", pos: "v", vn: "mặc, đội, đeo" },
+  "religious": { ipa: "/rɪˈlɪdʒəs/", pos: "adj", vn: "thuộc tôn giáo, tín ngưỡng" },
+  "issue": { ipa: "/ˈɪʃuː/", pos: "n", vn: "vấn đề" },
+  "issues": { ipa: "/ˈɪʃuːz/", pos: "n (pl)", vn: "các vấn đề" },
+  "related": { ipa: "/rɪˈleɪtɪd/", pos: "adj", vn: "liên quan đến" },
+  "choice": { ipa: "/tʃɔɪs/", pos: "n", vn: "sự lựa chọn" },
+  "choices": { ipa: "/ˈtʃɔɪsɪz/", pos: "n (pl)", vn: "những sự lựa chọn" },
+  "opinion": { ipa: "/əˈpɪnjən/", pos: "n", vn: "ý kiến, quan điểm" },
+  "belief": { ipa: "/bɪˈliːf/", pos: "n", vn: "niềm tin" },
+  "beliefs": { ipa: "/bɪˈliːfs/", pos: "n (pl)", vn: "niềm tin, tín ngưỡng" },
+  "similar": { ipa: "/ˈsɪmələ(r)/", pos: "adj", vn: "tương tự, giống" },
+  "topic": { ipa: "/ˈtɒpɪk/", pos: "n", vn: "chủ đề" },
+  "conveys": { ipa: "/kənˈveɪz/", pos: "v", vn: "truyền đạt" },
+  "expresses": { ipa: "/ɪkˈspresɪz/", pos: "v", vn: "bày tỏ, diễn đạt" },
+  "distinction": { ipa: "/dɪˈstɪŋkʃn/", pos: "n", vn: "sự khác biệt rõ rệt" },
+  "action": { ipa: "/ˈækʃn/", pos: "n", vn: "hành động" },
+  "actions": { ipa: "/ˈækʃnz/", pos: "n (pl)", vn: "các hành động" },
+  "whereas": { ipa: "/ˌweərˈæz/", pos: "conj", vn: "trong khi đó" },
+  "interest": { ipa: "/ˈɪntrəst/", pos: "n/v", vn: "sở thích, mối quan tâm" },
+  "interests": { ipa: "/ˈɪntrəsts/", pos: "n (pl)", vn: "các sở thích" },
+  "personality": { ipa: "/ˌpɜːsəˈnæləti/", pos: "n", vn: "tính cách, nhân cách" },
+  "personalities": { ipa: "/ˌpɜːsəˈnælətiz/", pos: "n (pl)", vn: "tính cách" },
+  "offer": { ipa: "/ˈɒfə(r)/", pos: "v/n", vn: "đề nghị, mang lại" },
+  "greater": { ipa: "/ˈɡreɪtə(r)/", pos: "adj", vn: "lớn hơn" },
+  "passion": { ipa: "/ˈpæʃn/", pos: "n", vn: "niềm đam mê" },
+  "spicy": { ipa: "/ˈspaɪsi/", pos: "adj", vn: "cay (vị cay)" },
+  "food": { ipa: "/fuːd/", pos: "n", vn: "thức ăn, thực phẩm" },
+
+  // Common High-Frequency English Words (Pronouns, Verbs, Prepositions, Adjectives)
+  "the": { ipa: "/ðə/ | /ði/", pos: "art", vn: "cái, con, người (mạo từ xác định)" },
+  "a": { ipa: "/ə/ | /eɪ/", pos: "art", vn: "một" },
+  "an": { ipa: "/ən/ | /æn/", pos: "art", vn: "một (trước nguyên âm)" },
+  "and": { ipa: "/ænd/", pos: "conj", vn: "và" },
+  "or": { ipa: "/ɔː(r)/", pos: "conj", vn: "hoặc, hay là" },
+  "but": { ipa: "/bʌt/", pos: "conj", vn: "nhưng" },
+  "so": { ipa: "/səʊ/", pos: "conj/adv", vn: "vì vậy, cho nên; rất" },
+  "because": { ipa: "/bɪˈkɒz/", pos: "conj", vn: "bởi vì" },
+  "if": { ipa: "/ɪf/", pos: "conj", vn: "nếu" },
+  "when": { ipa: "/wen/", pos: "conj/adv", vn: "khi, lúc nào" },
+  "where": { ipa: "/weə(r)/", pos: "adv/conj", vn: "ở đâu, nơi mà" },
+  "who": { ipa: "/huː/", pos: "pron", vn: "ai, người mà" },
+  "whom": { ipa: "/huːm/", pos: "pron", vn: "người mà (tân ngữ)" },
+  "whose": { ipa: "/huːz/", pos: "pron", vn: "của ai, mà có" },
+  "which": { ipa: "/wɪtʃ/", pos: "pron", vn: "cái nào, điều mà" },
+  "that": { ipa: "/ðæt/", pos: "pron/conj", vn: "đó, rằng, người/vật mà" },
+  "this": { ipa: "/ðɪs/", pos: "pron/det", vn: "này, điều này" },
+  "these": { ipa: "/ðiːz/", pos: "pron/det", vn: "những cái này" },
+  "those": { ipa: "/ðəʊz/", pos: "pron/det", vn: "những cái đó" },
+  "what": { ipa: "/wɒt/", pos: "pron", vn: "cái gì, điều gì" },
+  "how": { ipa: "/haʊ/", pos: "adv", vn: "như thế nào, bằng cách nào" },
+  "why": { ipa: "/waɪ/", pos: "adv", vn: "tại sao" },
+  "i": { ipa: "/aɪ/", pos: "pron", vn: "tôi, tớ, mình" },
+  "you": { ipa: "/juː/", pos: "pron", vn: "bạn, các bạn" },
+  "he": { ipa: "/hiː/", pos: "pron", vn: "anh ấy, ông ấy" },
+  "she": { ipa: "/ʃiː/", pos: "pron", vn: "cô ấy, bà ấy" },
+  "it": { ipa: "/ɪt/", pos: "pron", vn: "nó" },
+  "we": { ipa: "/wiː/", pos: "pron", vn: "chúng tôi, chúng ta" },
+  "they": { ipa: "/ðeɪ/", pos: "pron", vn: "họ, chúng" },
+  "me": { ipa: "/miː/", pos: "pron", vn: "tôi (tân ngữ)" },
+  "him": { ipa: "/hɪm/", pos: "pron", vn: "anh ấy (tân ngữ)" },
+  "her": { ipa: "/hɜː(r)/", pos: "pron/det", vn: "cô ấy; của cô ấy" },
+  "us": { ipa: "/ʌs/", pos: "pron", vn: "chúng tôi (tân ngữ)" },
+  "them": { ipa: "/ðem/", pos: "pron", vn: "họ (tân ngữ)" },
+  "my": { ipa: "/maɪ/", pos: "det", vn: "của tôi" },
+  "your": { ipa: "/jɔː(r)/", pos: "det", vn: "của bạn" },
+  "his": { ipa: "/hɪz/", pos: "det/pron", vn: "của anh ấy" },
+  "its": { ipa: "/ɪts/", pos: "det", vn: "của nó" },
+  "our": { ipa: "/ˈaʊə(r)/", pos: "det", vn: "của chúng tôi" },
+  "their": { ipa: "/ðeə(r)/", pos: "det", vn: "của họ" },
+  "myself": { ipa: "/maɪˈself/", pos: "pron", vn: "chính bản thân tôi" },
+  "yourself": { ipa: "/jɔːˈself/", pos: "pron", vn: "chính bản thân bạn" },
+  "himself": { ipa: "/hɪmˈself/", pos: "pron", vn: "chính anh ấy" },
+  "herself": { ipa: "/hɜːˈself/", pos: "pron", vn: "chính cô ấy" },
+  "ourselves": { ipa: "/ˌaʊəˈselvz/", pos: "pron", vn: "chính chúng ta" },
+  "themselves": { ipa: "/ðəmˈselvz/", pos: "pron", vn: "chính bản thân họ" },
+  "in": { ipa: "/ɪn/", pos: "prep", vn: "trong, ở trong" },
+  "on": { ipa: "/ɒn/", pos: "prep", vn: "trên, vào (ngày)" },
+  "at": { ipa: "/æt/", pos: "prep", vn: "tại, ở, lúc" },
+  "to": { ipa: "/tuː/ | /tə/", pos: "prep", vn: "tới, đến, để" },
+  "for": { ipa: "/fɔː(r)/", pos: "prep", vn: "cho, dành cho, vì" },
+  "with": { ipa: "/wɪð/", pos: "prep", vn: "với, cùng với" },
+  "without": { ipa: "/wɪˈðaʊt/", pos: "prep", vn: "không có, mà không" },
+  "from": { ipa: "/frɒm/", pos: "prep", vn: "từ" },
+  "of": { ipa: "/ɒv/ | /əv/", pos: "prep", vn: "của" },
+  "by": { ipa: "/baɪ/", pos: "prep", vn: "bởi, bằng (phương tiện)" },
+  "about": { ipa: "/əˈbaʊt/", pos: "prep", vn: "về, khoảng" },
+  "into": { ipa: "/ˈɪntuː/", pos: "prep", vn: "vào trong, thành" },
+  "over": { ipa: "/ˈəʊvə(r)/", pos: "prep", vn: "qua, trên, suốt" },
+  "after": { ipa: "/ˈɑːftə(r)/", pos: "prep/conj", vn: "sau, sau khi" },
+  "before": { ipa: "/bɪˈfɔː(r)/", pos: "prep/conj", vn: "trước, trước khi" },
+  "between": { ipa: "/bɪˈtwiːn/", pos: "prep", vn: "ở giữa (hai đối tượng)" },
+  "around": { ipa: "/əˈraʊnd/", pos: "prep/adv", vn: "xung quanh" },
+  "as": { ipa: "/æz/ | /əz/", pos: "conj/prep", vn: "như là, khi, bởi vì" },
+  "than": { ipa: "/ðæn/", pos: "conj", vn: "hơn" },
+  "is": { ipa: "/ɪz/", pos: "v", vn: "là, thì, ở (hiện tại ngôi 3 số ít)" },
+  "am": { ipa: "/æm/", pos: "v", vn: "là, thì, ở (đi với I)" },
+  "are": { ipa: "/ɑː(r)/", pos: "v", vn: "là, thì, ở (số nhiều)" },
+  "was": { ipa: "/wɒz/", pos: "v", vn: "đã là, đã ở (quá khứ số ít)" },
+  "were": { ipa: "/wɜː(r)/", pos: "v", vn: "đã là, đã ở (quá khứ số nhiều)" },
+  "be": { ipa: "/biː/", pos: "v", vn: "thì, là, ở" },
+  "been": { ipa: "/biːn/", pos: "v-pp", vn: "đã từng, đã là" },
+  "being": { ipa: "/ˈbiːɪŋ/", pos: "v-ing", vn: "đang là, việc trở thành" },
+  "have": { ipa: "/hæv/", pos: "v", vn: "có, ăn/uống (have breakfast)" },
+  "has": { ipa: "/hæz/", pos: "v", vn: "có (ngôi 3 số ít)" },
+  "had": { ipa: "/hæd/", pos: "v (past)", vn: "đã có" },
+  "having": { ipa: "/ˈhævɪŋ/", pos: "v-ing", vn: "đang có, đang làm/thi" },
+  "do": { ipa: "/duː/", pos: "v", vn: "làm (trợ động từ)" },
+  "does": { ipa: "/dʌz/", pos: "v", vn: "làm (ngôi 3 số ít)" },
+  "did": { ipa: "/dɪd/", pos: "v (past)", vn: "đã làm" },
+  "doing": { ipa: "/ˈduːɪŋ/", pos: "v-ing", vn: "đang làm, việc làm" },
+  "done": { ipa: "/dʌn/", pos: "v-pp", vn: "đã hoàn thành" },
+  "can": { ipa: "/kæn/", pos: "modal v", vn: "có thể" },
+  "could": { ipa: "/kʊd/", pos: "modal v", vn: "có thể (quá khứ / lịch sự)" },
+  "will": { ipa: "/wɪl/", pos: "modal v", vn: "sẽ" },
+  "would": { ipa: "/wʊd/", pos: "modal v", vn: "sẽ (giả định / lịch sự)" },
+  "should": { ipa: "/ʃʊd/", pos: "modal v", vn: "nên" },
+  "must": { ipa: "/mʌst/", pos: "modal v", vn: "phải, bắt buộc" },
+  "may": { ipa: "/meɪ/", pos: "modal v", vn: "có lẽ, có thể" },
+  "might": { ipa: "/maɪt/", pos: "modal v", vn: "có lẽ, có thể" },
+  "not": { ipa: "/nɒt/", pos: "adv", vn: "không" },
+  "no": { ipa: "/nəʊ/", pos: "det/adv", vn: "không, không có" },
+  "yes": { ipa: "/jes/", pos: "adv", vn: "vâng, có" },
+  "all": { ipa: "/ɔːl/", pos: "det/pron", vn: "tất cả" },
+  "some": { ipa: "/sʌm/", pos: "det", vn: "một vài, một số" },
+  "any": { ipa: "/ˈeni/", pos: "det", vn: "bất kỳ, nào" },
+  "many": { ipa: "/ˈmeni/", pos: "det", vn: "nhiều (đếm được)" },
+  "much": { ipa: "/mʌtʃ/", pos: "det/adv", vn: "nhiều (không đếm được)" },
+  "more": { ipa: "/mɔː(r)/", pos: "det/adv", vn: "nhiều hơn, thêm nữa" },
+  "most": { ipa: "/məʊst/", pos: "det/adv", vn: "hầu hết, nhất" },
+  "other": { ipa: "/ˈʌðə(r)/", pos: "adj/pron", vn: "khác" },
+  "others": { ipa: "/ˈʌðəz/", pos: "pron", vn: "những người khác, những cái khác" },
+  "each": { ipa: "/iːtʃ/", pos: "det/pron", vn: "mỗi" },
+  "every": { ipa: "/ˈevri/", pos: "det", vn: "mọi, mỗi" },
+  "everyone": { ipa: "/ˈevriwʌn/", pos: "pron", vn: "mọi người" },
+  "everything": { ipa: "/ˈevriθɪŋ/", pos: "pron", vn: "mọi thứ" },
+  "everyday": { ipa: "/ˈevrideɪ/", pos: "adj", vn: "hàng ngày, thường ngày" },
+  "always": { ipa: "/ˈɔːlweɪz/", pos: "adv", vn: "luôn luôn" },
+  "often": { ipa: "/ˈɒfn/", pos: "adv", vn: "thường xuyên" },
+  "never": { ipa: "/ˈnevə(r)/", pos: "adv", vn: "không bao giờ" },
+  "ever": { ipa: "/ˈevə(r)/", pos: "adv", vn: "từng, bao giờ" },
+  "now": { ipa: "/naʊ/", pos: "adv", vn: "bây giờ, hiện tại" },
+  "today": { ipa: "/təˈdeɪ/", pos: "adv/n", vn: "hôm nay" },
+  "tomorrow": { ipa: "/təˈmɒrəʊ/", pos: "adv/n", vn: "ngày mai" },
+  "morning": { ipa: "/ˈmɔːnɪŋ/", pos: "n", vn: "buổi sáng" },
+  "day": { ipa: "/deɪ/", pos: "n", vn: "ngày" },
+  "days": { ipa: "/deɪz/", pos: "n (pl)", vn: "những ngày" },
+  "week": { ipa: "/wiːk/", pos: "n", vn: "tuần" },
+  "year": { ipa: "/jɪə(r)/", pos: "n", vn: "năm" },
+  "years": { ipa: "/jɪəz/", pos: "n (pl)", vn: "nhiều năm" },
+  "time": { ipa: "/taɪm/", pos: "n", vn: "thời gian, lần" },
+  "life": { ipa: "/laɪf/", pos: "n", vn: "cuộc sống, đời sống" },
+  "lives": { ipa: "/laɪvz/", pos: "n (pl)", vn: "cuộc sống (số nhiều)" },
+  "home": { ipa: "/həʊm/", pos: "n/adv", vn: "nhà, tổ ấm; về nhà" },
+  "homes": { ipa: "/həʊmz/", pos: "n (pl)", vn: "những ngôi nhà" },
+  "house": { ipa: "/haʊs/", pos: "n", vn: "ngôi nhà" },
+  "parent": { ipa: "/ˈpeərənt/", pos: "n", vn: "cha hoặc mẹ" },
+  "parents": { ipa: "/ˈpeərənts/", pos: "n (pl)", vn: "cha mẹ, bố mẹ" },
+  "mother": { ipa: "/ˈmʌðə(r)/", pos: "n", vn: "mẹ" },
+  "mothers": { ipa: "/ˈmʌðəz/", pos: "n (pl)", vn: "những người mẹ" },
+  "mum": { ipa: "/mʌm/", pos: "n", vn: "mẹ" },
+  "mums": { ipa: "/mʌmz/", pos: "n (pl)", vn: "các bà mẹ" },
+  "father": { ipa: "/ˈfɑːðə(r)/", pos: "n", vn: "cha, bố" },
+  "dad": { ipa: "/dæd/", pos: "n", vn: "bố, ba" },
+  "dads": { ipa: "/dædz/", pos: "n (pl)", vn: "các ông bố" },
+  "son": { ipa: "/sʌn/", pos: "n", vn: "con trai" },
+  "brother": { ipa: "/ˈbrʌðə(r)/", pos: "n", vn: "anh/em trai" },
+  "sister": { ipa: "/ˈsɪstə(r)/", pos: "n", vn: "chị/em gái" },
+  "grandmother": { ipa: "/ˈɡrænmʌðə(r)/", pos: "n", vn: "bà nội / bà ngoại" },
+  "kid": { ipa: "/kɪd/", pos: "n", vn: "đứa trẻ, con" },
+  "kids": { ipa: "/kɪdz/", pos: "n (pl)", vn: "trẻ con, con cái" },
+  "people": { ipa: "/ˈpiːpl/", pos: "n (pl)", vn: "mọi người, người ta" },
+  "person": { ipa: "/ˈpɜːsn/", pos: "n", vn: "một người" },
+  "man": { ipa: "/mæn/", pos: "n", vn: "người đàn ông" },
+  "woman": { ipa: "/ˈwʊmən/", pos: "n", vn: "người phụ nữ" },
+  "girl": { ipa: "/ɡɜːl/", pos: "n", vn: "cô gái, bé gái" },
+  "friend": { ipa: "/frend/", pos: "n", vn: "người bạn" },
+  "friends": { ipa: "/frendz/", pos: "n (pl)", vn: "bạn bè" },
+  "school": { ipa: "/skuːl/", pos: "n", vn: "trường học" },
+  "schools": { ipa: "/skuːlz/", pos: "n (pl)", vn: "các trường học" },
+  "work": { ipa: "/wɜːk/", pos: "v/n", vn: "làm việc; công việc" },
+  "working": { ipa: "/ˈwɜːkɪŋ/", pos: "v-ing", vn: "đang làm việc" },
+  "works": { ipa: "/wɜːks/", pos: "v", vn: "làm việc" },
+  "help": { ipa: "/help/", pos: "v/n", vn: "giúp đỡ; sự giúp đỡ" },
+  "helps": { ipa: "/helps/", pos: "v", vn: "giúp đỡ" },
+  "helping": { ipa: "/ˈhelpɪŋ/", pos: "v-ing", vn: "việc giúp đỡ" },
+  "helped": { ipa: "/helpt/", pos: "v-ed", vn: "đã giúp đỡ" },
+  "cook": { ipa: "/kʊk/", pos: "v/n", vn: "nấu ăn; đầu bếp" },
+  "cooks": { ipa: "/kʊks/", pos: "v/n", vn: "nấu ăn; các đầu bếp" },
+  "cooking": { ipa: "/ˈkʊkɪŋ/", pos: "n/v-ing", vn: "việc nấu ăn" },
+  "clean": { ipa: "/kliːn/", pos: "v/adj", vn: "lau dọn, làm sạch; sạch sẽ" },
+  "cleans": { ipa: "/kliːnz/", pos: "v", vn: "lau dọn" },
+  "cleaning": { ipa: "/ˈkliːnɪŋ/", pos: "n/v-ing", vn: "việc lau dọn" },
+  "wash": { ipa: "/wɒʃ/", pos: "v", vn: "rửa, giặt" },
+  "washing": { ipa: "/ˈwɒʃɪŋ/", pos: "n/v-ing", vn: "việc giặt rửa" },
+  "washing-up": { ipa: "/ˌwɒʃɪŋ ˈʌp/", pos: "n", vn: "việc rửa bát đĩa" },
+  "shop": { ipa: "/ʃɒp/", pos: "v/n", vn: "mua sắm; cửa hàng" },
+  "shops": { ipa: "/ʃɒps/", pos: "v/n", vn: "mua sắm; các cửa hàng" },
+  "shopping": { ipa: "/ˈʃɒpɪŋ/", pos: "n/v-ing", vn: "việc mua sắm" },
+  "shopped": { ipa: "/ʃɒpt/", pos: "v-ed", vn: "đã mua sắm" },
+  "learn": { ipa: "/lɜːn/", pos: "v", vn: "học, học hỏi" },
+  "make": { ipa: "/meɪk/", pos: "v", vn: "làm, tạo ra, khiến cho" },
+  "makes": { ipa: "/meɪks/", pos: "v", vn: "làm cho, khiến cho" },
+  "take": { ipa: "/teɪk/", pos: "v", vn: "lấy, nhận, đưa (take care of: chăm sóc)" },
+  "takes": { ipa: "/teɪks/", pos: "v", vn: "đưa, lấy, nhận" },
+  "taking": { ipa: "/ˈteɪkɪŋ/", pos: "v-ing", vn: "đang lấy, việc chăm sóc" },
+  "taken": { ipa: "/ˈteɪkən/", pos: "v-pp", vn: "được đưa/chăm sóc" },
+  "get": { ipa: "/ɡet/", pos: "v", vn: "nhận được, trở nên (get up: thức dậy)" },
+  "gets": { ipa: "/ɡets/", pos: "v", vn: "nhận được, trở nên" },
+  "getting": { ipa: "/ˈɡetɪŋ/", pos: "v-ing", vn: "đang trở nên, việc..." },
+  "go": { ipa: "/ɡəʊ/", pos: "v", vn: "đi" },
+  "goes": { ipa: "/ɡəʊz/", pos: "v", vn: "đi (ngôi 3 số ít)" },
+  "going": { ipa: "/ˈɡəʊɪŋ/", pos: "v-ing", vn: "đang đi, sắp đi" },
+  "come": { ipa: "/kʌm/", pos: "v", vn: "đến, tới" },
+  "comes": { ipa: "/kʌmz/", pos: "v", vn: "đến, xuất thân từ" },
+  "coming": { ipa: "/ˈkʌmɪŋ/", pos: "v-ing", vn: "đang đến" },
+  "see": { ipa: "/siː/", pos: "v", vn: "nhìn thấy, hiểu" },
+  "know": { ipa: "/nəʊ/", pos: "v", vn: "biết" },
+  "knows": { ipa: "/nəʊz/", pos: "v", vn: "biết" },
+  "knew": { ipa: "/njuː/", pos: "v (past)", vn: "đã biết" },
+  "think": { ipa: "/θɪŋk/", pos: "v", vn: "nghĩ, suy nghĩ" },
+  "thinks": { ipa: "/θɪŋks/", pos: "v", vn: "nghĩ" },
+  "thinking": { ipa: "/ˈθɪŋkɪŋ/", pos: "v-ing", vn: "đang suy nghĩ" },
+  "feel": { ipa: "/fiːl/", pos: "v", vn: "cảm thấy" },
+  "feels": { ipa: "/fiːlz/", pos: "v", vn: "cảm thấy" },
+  "want": { ipa: "/wɒnt/", pos: "v", vn: "muốn" },
+  "wants": { ipa: "/wɒnts/", pos: "v", vn: "muốn" },
+  "wanted": { ipa: "/ˈwɒntɪd/", pos: "v-ed", vn: "đã muốn" },
+  "need": { ipa: "/niːd/", pos: "v/n", vn: "cần; nhu cầu" },
+  "needs": { ipa: "/niːdz/", pos: "v/n", vn: "cần" },
+  "like": { ipa: "/laɪk/", pos: "v/prep", vn: "thích; giống như" },
+  "likes": { ipa: "/laɪks/", pos: "v", vn: "thích" },
+  "love": { ipa: "/lʌv/", pos: "v/n", vn: "yêu, thích; tình yêu" },
+  "loves": { ipa: "/lʌvz/", pos: "v", vn: "yêu thích" },
+  "enjoy": { ipa: "/ɪnˈdʒɔɪ/", pos: "v", vn: "thích thú, tận hưởng" },
+  "enjoys": { ipa: "/ɪnˈdʒɔɪz/", pos: "v", vn: "thích thú" },
+  "share": { ipa: "/ʃeə(r)/", pos: "v", vn: "chia sẻ" },
+  "sharing": { ipa: "/ˈʃeərɪŋ/", pos: "v-ing", vn: "việc chia sẻ" },
+  "play": { ipa: "/pleɪ/", pos: "v/n", vn: "chơi; vở kịch" },
+  "playing": { ipa: "/ˈpleɪɪŋ/", pos: "v-ing", vn: "đang chơi, việc chơi" },
+  "stay": { ipa: "/steɪ/", pos: "v", vn: "ở lại" },
+  "stays": { ipa: "/steɪz/", pos: "v", vn: "ở lại" },
+  "staying": { ipa: "/ˈsteɪɪŋ/", pos: "v-ing", vn: "đang ở lại" },
+  "live": { ipa: "/lɪv/", pos: "v", vn: "sống, sinh sống" },
+  "living": { ipa: "/ˈlɪvɪŋ/", pos: "v-ing/adj", vn: "đang sống, việc sống" },
+  "say": { ipa: "/seɪ/", pos: "v", vn: "nói" },
+  "said": { ipa: "/sed/", pos: "v (past)", vn: "đã nói" },
+  "tell": { ipa: "/tel/", pos: "v", vn: "kể, bảo" },
+  "talk": { ipa: "/tɔːk/", pos: "v", vn: "nói chuyện" },
+  "talking": { ipa: "/ˈtɔːkɪŋ/", pos: "v-ing", vn: "đang nói chuyện" },
+  "speak": { ipa: "/spiːk/", pos: "v", vn: "nói (ngôn ngữ)" },
+  "speaks": { ipa: "/spiːks/", pos: "v", vn: "nói" },
+  "speaking": { ipa: "/ˈspiːkɪŋ/", pos: "v-ing", vn: "đang nói" },
+  "ask": { ipa: "/ɑːsk/", pos: "v", vn: "hỏi, yêu cầu" },
+  "asking": { ipa: "/ˈɑːskɪŋ/", pos: "v-ing", vn: "đang hỏi" },
+  "asked": { ipa: "/ɑːskt/", pos: "v-ed", vn: "đã yêu cầu, đã hỏi" },
+  "try": { ipa: "/traɪ/", pos: "v", vn: "cố gắng, thử" },
+  "tries": { ipa: "/traɪz/", pos: "v", vn: "cố gắng, thử" },
+  "tried": { ipa: "/traɪd/", pos: "v-ed", vn: "đã cố gắng, đã thử" },
+  "put": { ipa: "/pʊt/", pos: "v", vn: "đặt, để (put out: đổ rác)" },
+  "putting": { ipa: "/ˈpʊtɪŋ/", pos: "v-ing", vn: "đang đặt, việc đổ (rác)" },
+  "pick": { ipa: "/pɪk/", pos: "v", vn: "nhặt, đón (pick up)" },
+  "grow": { ipa: "/ɡrəʊ/", pos: "v", vn: "lớn lên, phát triển" },
+  "look": { ipa: "/lʊk/", pos: "v", vn: "nhìn (look after: chăm sóc)" },
+  "spend": { ipa: "/spend/", pos: "v", vn: "dành (thời gian), tiêu (tiền)" },
+  "spending": { ipa: "/ˈspendɪŋ/", pos: "v-ing", vn: "việc dành (thời gian)" },
+  "show": { ipa: "/ʃəʊ/", pos: "v/n", vn: "cho thấy, thể hiện" },
+  "shows": { ipa: "/ʃəʊz/", pos: "v", vn: "cho thấy, thể hiện" },
+  "showing": { ipa: "/ˈʃəʊɪŋ/", pos: "v-ing", vn: "việc thể hiện" },
+  "understand": { ipa: "/ˌʌndəˈstænd/", pos: "v", vn: "hiểu, thấu hiểu" },
+  "understands": { ipa: "/ˌʌndəˈstændz/", pos: "v", vn: "hiểu" },
+  "good": { ipa: "/ɡʊd/", pos: "adj", vn: "tốt, giỏi" },
+  "better": { ipa: "/ˈbetə(r)/", pos: "adj/adv", vn: "tốt hơn" },
+  "best": { ipa: "/best/", pos: "adj/adv", vn: "tốt nhất" },
+  "bad": { ipa: "/bæd/", pos: "adj", vn: "tệ, xấu" },
+  "hard": { ipa: "/hɑːd/", pos: "adj/adv", vn: "chăm chỉ, vất vả; khó" },
+  "early": { ipa: "/ˈɜːli/", pos: "adj/adv", vn: "sớm" },
+  "late": { ipa: "/leɪt/", pos: "adj/adv", vn: "muộn, trễ" },
+  "old": { ipa: "/əʊld/", pos: "adj", vn: "già, cũ" },
+  "older": { ipa: "/ˈəʊldə(r)/", pos: "adj", vn: "lớn tuổi hơn, già hơn" },
+  "young": { ipa: "/jʌŋ/", pos: "adj", vn: "trẻ" },
+  "younger": { ipa: "/ˈjʌŋɡə(r)/", pos: "adj", vn: "trẻ hơn, nhỏ tuổi hơn" },
+  "new": { ipa: "/njuː/", pos: "adj", vn: "mới" },
+  "small": { ipa: "/smɔːl/", pos: "adj", vn: "nhỏ, bé" },
+  "big": { ipa: "/bɪɡ/", pos: "adj", vn: "to, lớn" },
+  "high": { ipa: "/haɪ/", pos: "adj", vn: "cao" },
+  "low": { ipa: "/ləʊ/", pos: "adj", vn: "thấp" },
+  "happy": { ipa: "/ˈhæpi/", pos: "adj", vn: "vui vẻ, hạnh phúc" },
+  "happier": { ipa: "/ˈhæpiə(r)/", pos: "adj", vn: "hạnh phúc hơn" },
+  "healthier": { ipa: "/ˈhelθiə(r)/", pos: "adj", vn: "khỏe mạnh hơn" },
+  "strong": { ipa: "/strɒŋ/", pos: "adj", vn: "mạnh mẽ, bền chặt" },
+  "stronger": { ipa: "/ˈstrɒŋɡə(r)/", pos: "adj", vn: "mạnh mẽ hơn, gắn bó hơn" },
+  "special": { ipa: "/ˈspeʃl/", pos: "adj", vn: "đặc biệt" },
+  "different": { ipa: "/ˈdɪfrənt/", pos: "adj", vn: "khác nhau, khác biệt" },
+  "same": { ipa: "/seɪm/", pos: "adj", vn: "giống nhau, cùng một" },
+  "whole": { ipa: "/həʊl/", pos: "adj", vn: "toàn bộ, cả" },
+  "own": { ipa: "/əʊn/", pos: "adj/v", vn: "riêng, của chính mình; sở hữu" },
+  "boring": { ipa: "/ˈbɔːrɪŋ/", pos: "adj", vn: "nhàm chán" },
+  "ready": { ipa: "/ˈredi/", pos: "adj", vn: "sẵn sàng" },
+  "fast": { ipa: "/fɑːst/", pos: "adj/adv", vn: "nhanh" },
+  "still": { ipa: "/stɪl/", pos: "adv", vn: "vẫn, vẫn còn" },
+  "also": { ipa: "/ˈɔːlsəʊ/", pos: "adv", vn: "cũng" },
+  "too": { ipa: "/tuː/", pos: "adv", vn: "cũng vậy; quá" },
+  "very": { ipa: "/ˈveri/", pos: "adv", vn: "rất" },
+  "really": { ipa: "/ˈriːəli/", pos: "adv", vn: "thực sự" },
+  "only": { ipa: "/ˈəʊnli/", pos: "adv/adj", vn: "chỉ, duy nhất" },
+  "even": { ipa: "/ˈiːvn/", pos: "adv", vn: "thậm chí" },
+  "well": { ipa: "/wel/", pos: "adv/adj", vn: "tốt, giỏi; khỏe" },
+  "together": { ipa: "/təˈɡeðə(r)/", pos: "adv", vn: "cùng nhau" },
+  "away": { ipa: "/əˈweɪ/", pos: "adv", vn: "xa, đi xa" },
+  "out": { ipa: "/aʊt/", pos: "adv/prep", vn: "ra ngoài" },
+  "up": { ipa: "/ʌp/", pos: "adv/prep", vn: "lên, trên" },
+  "down": { ipa: "/daʊn/", pos: "adv/prep", vn: "xuống" },
+  "back": { ipa: "/bæk/", pos: "adv/n", vn: "trở lại; lưng" },
+  "there": { ipa: "/ðeə(r)/", pos: "adv", vn: "ở đó, có" },
+  "here": { ipa: "/hɪə(r)/", pos: "adv", vn: "ở đây" },
+  "way": { ipa: "/weɪ/", pos: "n", vn: "cách thức, con đường" },
+  "thing": { ipa: "/θɪŋ/", pos: "n", vn: "điều, thứ, đồ vật" },
+  "things": { ipa: "/θɪŋz/", pos: "n (pl)", vn: "mọi thứ, đồ vật" },
+  "part": { ipa: "/pɑːt/", pos: "n", vn: "phần, vai trò" },
+  "place": { ipa: "/pleɪs/", pos: "n", vn: "nơi, địa điểm" },
+  "field": { ipa: "/fiːld/", pos: "n", vn: "lĩnh vực, cánh đồng" },
+  "space": { ipa: "/speɪs/", pos: "n", vn: "không gian, khoảng trống" },
+  "number": { ipa: "/ˈnʌmbə(r)/", pos: "n", vn: "con số, số lượng" },
+  "example": { ipa: "/ɪɡˈzɑːmpl/", pos: "n", vn: "ví dụ" },
+  "question": { ipa: "/ˈkwestʃən/", pos: "n", vn: "câu hỏi" },
+  "questions": { ipa: "/ˈkwestʃənz/", pos: "n (pl)", vn: "các câu hỏi" },
+  "answer": { ipa: "/ˈɑːnsə(r)/", pos: "n/v", vn: "câu trả lời; trả lời" },
+  "sentence": { ipa: "/ˈsentəns/", pos: "n", vn: "câu" },
+  "sentences": { ipa: "/ˈsentənsɪz/", pos: "n (pl)", vn: "các câu" },
+  "word": { ipa: "/wɜːd/", pos: "n", vn: "từ vựng" },
+  "words": { ipa: "/wɜːdz/", pos: "n (pl)", vn: "các từ" },
+  "passage": { ipa: "/ˈpæsɪdʒ/", pos: "n", vn: "đoạn văn" },
+  "paragraph": { ipa: "/ˈpærəɡrɑːf/", pos: "n", vn: "đoạn văn" },
+  "meaning": { ipa: "/ˈmiːnɪŋ/", pos: "n", vn: "ý nghĩa, nghĩa" },
+  "closest": { ipa: "/ˈkləʊsɪst/", pos: "adj", vn: "gần nhất (đồng nghĩa)" },
+  "opposite": { ipa: "/ˈɒpəzɪt/", pos: "adj", vn: "trái ngược (trái nghĩa)" },
+  "following": { ipa: "/ˈfɒləʊɪŋ/", pos: "adj", vn: "sau đây, tiếp theo" },
+  "correct": { ipa: "/kəˈrekt/", pos: "adj/v", vn: "đúng, chính xác; sửa lỗi" },
+  "correction": { ipa: "/kəˈrekʃn/", pos: "n", vn: "sự sửa lỗi" },
+  "underlined": { ipa: "/ˌʌndəˈlaɪnd/", pos: "adj", vn: "được gạch chân" },
+  "blank": { ipa: "/blæŋk/", pos: "n/adj", vn: "chỗ trống" },
+  "blanks": { ipa: "/blæŋks/", pos: "n (pl)", vn: "các chỗ trống" },
+  "phrase": { ipa: "/freɪz/", pos: "n", vn: "cụm từ" },
+  "exchange": { ipa: "/ɪksˈtʃeɪndʒ/", pos: "n/v", vn: "đoạn hội thoại trao đổi" },
+  "exchanges": { ipa: "/ɪksˈtʃeɪndʒɪz/", pos: "n (pl)", vn: "các đoạn hội thoại" }
+};
+
+/**
+ * Lookup any English word with smart stemming & morphological fallback.
+ */
+function lookupWordInfo(rawWord) {
+  const clean = rawWord.replace(/^[^a-zA-Z0-9'-]+|[^a-zA-Z0-9'-]+$/g, '').trim();
+  const lower = clean.toLowerCase();
+
+  if (!lower) return null;
+
+  // Direct match
+  if (DICTIONARY[lower]) {
+    return { word: clean, ...DICTIONARY[lower], lemmaNote: null };
+  }
+
+  // Handle hyphenated words (e.g., "well-intentioned", "one-way", "washing-up")
+  if (lower.includes('-')) {
+    const parts = lower.split('-');
+    const meanings = parts.map(p => DICTIONARY[p]?.vn).filter(Boolean);
+    if (meanings.length > 0) {
+      return {
+        word: clean,
+        ipa: parts.map(p => (DICTIONARY[p]?.ipa || `/${p}/`).replace(/\//g, '')).join('-'),
+        pos: "compound",
+        vn: meanings.join(" + "),
+        lemmaNote: `Từ ghép gồm: ${parts.join(' + ')}`
+      };
+    }
+  }
+
+  // Morphological stemming candidates
+  const candidates = [];
+  if (lower.endsWith("ies") && lower.length > 4) candidates.push(lower.slice(0, -3) + "y");
+  if (lower.endsWith("ied") && lower.length > 4) candidates.push(lower.slice(0, -3) + "y");
+  if (lower.endsWith("es") && lower.length > 3) candidates.push(lower.slice(0, -2));
+  if (lower.endsWith("s") && lower.length > 2) candidates.push(lower.slice(0, -1));
+  if (lower.endsWith("ed") && lower.length > 3) {
+    candidates.push(lower.slice(0, -2));
+    candidates.push(lower.slice(0, -1));
+  }
+  if (lower.endsWith("ing") && lower.length > 4) {
+    candidates.push(lower.slice(0, -3));
+    candidates.push(lower.slice(0, -3) + "e");
+  }
+  if (lower.endsWith("ly") && lower.length > 4) {
+    candidates.push(lower.slice(0, -2));
+  }
+  if (lower.endsWith("er") && lower.length > 3) {
+    candidates.push(lower.slice(0, -2));
+    candidates.push(lower.slice(0, -1));
+  }
+  if (lower.endsWith("est") && lower.length > 4) {
+    candidates.push(lower.slice(0, -3));
+    candidates.push(lower.slice(0, -2));
+  }
+
+  for (const cand of candidates) {
+    if (DICTIONARY[cand]) {
+      return {
+        word: clean,
+        ipa: DICTIONARY[cand].ipa,
+        pos: DICTIONARY[cand].pos,
+        vn: DICTIONARY[cand].vn,
+        lemmaNote: `Từ gốc: "${cand}"`
+      };
+    }
+  }
+
+  // Proper nouns (names like Nam, Minh, Lan, Hoa, Mary, Peter, Tom, Linda, Brown, Hanoi, Hawaii, England, Italy, British)
+  const properNouns = {
+    "nam": { ipa: "/nɑːm/", pos: "n (tên riêng)", vn: "Nam (tên riêng)" },
+    "minh": { ipa: "/mɪn/", pos: "n (tên riêng)", vn: "Minh (tên riêng)" },
+    "lan": { ipa: "/lɑːn/", pos: "n (tên riêng)", vn: "Lan (tên riêng)" },
+    "hoa": { ipa: "/hwɑː/", pos: "n (tên riêng)", vn: "Hoa (tên riêng)" },
+    "mary": { ipa: "/ˈmeəri/", pos: "n (tên riêng)", vn: "Mary (tên riêng)" },
+    "peter": { ipa: "/ˈpiːtə(r)/", pos: "n (tên riêng)", vn: "Peter (tên riêng)" },
+    "tom": { ipa: "/tɒm/", pos: "n (tên riêng)", vn: "Tom (tên riêng)" },
+    "linda": { ipa: "/ˈlɪndə/", pos: "n (tên riêng)", vn: "Linda (tên riêng)" },
+    "brown": { ipa: "/braʊn/", pos: "n (họ)", vn: "Brown (họ tiếng Anh)" },
+    "john": { ipa: "/dʒɒn/", pos: "n (tên riêng)", vn: "John (tên riêng)" },
+    "jane": { ipa: "/dʒeɪn/", pos: "n (tên riêng)", vn: "Jane (tên riêng)" },
+    "jack": { ipa: "/dʒæk/", pos: "n (tên riêng)", vn: "Jack (tên riêng)" },
+    "hanoi": { ipa: "/hæˈnɔɪ/", pos: "n (địa danh)", vn: "Thủ đô Hà Nội" },
+    "hawaii": { ipa: "/həˈwaɪi/", pos: "n (địa danh)", vn: "Quần đảo Hawaii (Mỹ)" },
+    "italy": { ipa: "/ˈɪtəli/", pos: "n (quốc gia)", vn: "Nước Ý" },
+    "england": { ipa: "/ˈɪŋɡlənd/", pos: "n (quốc gia)", vn: "Nước Anh" },
+    "english": { ipa: "/ˈɪŋɡlɪʃ/", pos: "n/adj", vn: "Tiếng Anh / thuộc nước Anh" },
+    "british": { ipa: "/ˈbrɪtɪʃ/", pos: "adj/n", vn: "Thuộc nước Anh, người Anh" },
+    "vietnamese": { ipa: "/ˌvjetnəˈmiːz/", pos: "adj/n", vn: "Thuộc Việt Nam, người Việt Nam" },
+    "september": { ipa: "/sepˈtembə(r)/", pos: "n", vn: "Tháng Chín" },
+    "may": { ipa: "/meɪ/", pos: "n/v", vn: "Tháng Năm / có lẽ" },
+    "tv": { ipa: "/ˌtiː ˈviː/", pos: "n", vn: "Ti-vi, truyền hình" }
+  };
+
+  if (properNouns[lower]) {
+    return { word: clean, ...properNouns[lower], lemmaNote: null };
+  }
+
+  // Graceful fallback for numbers or rare tokens
+  if (/^\d+/.test(lower)) {
+    return { word: clean, ipa: "/ˈnʌmbə/", pos: "num", vn: `Số / mốc thời gian: ${clean}`, lemmaNote: null };
+  }
+
+  return {
+    word: clean,
+    ipa: `/${lower}/`,
+    pos: "word",
+    vn: `Từ tiếng Anh "${clean}" (Bấm loa để nghe phát âm chuẩn)`,
+    lemmaNote: "Đã phát âm thanh chuẩn từ hệ thống giọng đọc tiếng Anh."
+  };
+}
+
+/* ============================================================================
+   2. SPEECH SYNTHESIS (TTS) ENGINE
+   ============================================================================ */
+let currentSpokenWord = "";
+
+function speakText(text) {
+  if (!text) return;
+  const cleanText = text.replace(/[_/]+/g, ' ').trim();
+  currentSpokenWord = cleanText;
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'en-US';
+    const rateEl = document.getElementById('speechRateSelect');
+    utterance.rate = rateEl ? parseFloat(rateEl.value) : 0.95;
+    utterance.pitch = 1.0;
+
+    // Prefer a clear native English voice if available
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(v => v.lang.includes('en-GB') || v.lang.includes('en-US')) || voices.find(v => v.lang.startsWith('en'));
+    if (preferredVoice) utterance.voice = preferredVoice;
+
+    window.speechSynthesis.speak(utterance);
+  }
+}
+
+// Preload voices in Chrome/Edge
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+}
+
+/* ============================================================================
+   3. COMPLETE UNIT 1 STUDY CONTENT & ALL PRACTICE EXERCISES + TESTS
+   ============================================================================ */
+
+const STUDY_VOCAB = [
+  { stt: 1, words: [{ w: "Household chores", ipa: "/ˈhaʊshəʊld tʃɔː(r)/", pos: "n", vn: "các công việc vặt trong nhà, trong gia đình" }] },
+  { stt: 2, words: [{ w: "Homemaker", ipa: "/ˈhəʊmmeɪkə(r)/", pos: "n", vn: "người nội trợ" }] },
+  { stt: 3, words: [{ w: "Breadwinner", ipa: "/ˈbredwɪnə(r)/", pos: "n", vn: "người trụ cột trong gia đình" }] },
+  { stt: 4, words: [
+      { w: "Equally", ipa: "/ˈiːkwəli/", pos: "adv", vn: "bằng nhau, ngang nhau, như nhau; đều" },
+      { w: "Equalize", ipa: "/ˈiːkwəlaɪz/", pos: "v", vn: "làm bằng nhau, làm ngang nhau" },
+      { w: "Equality", ipa: "/iˈkwɒləti/", pos: "n", vn: "sự bình đẳng" }
+  ]},
+  { stt: 5, words: [
+      { w: "Grocery", ipa: "/ˈɡrəʊsəri/", pos: "n", vn: "cửa hàng tạp hóa" },
+      { w: "Groceries", ipa: "/ˈɡrəʊsəriz/", pos: "n", vn: "hàng tạp hóa và thực phẩm phụ" }
+  ]},
+  { stt: 6, words: [{ w: "Heavy lifting", ipa: "/ˌhevi ˈlɪftɪŋ/", pos: "n", vn: "công việc nặng nhọc" }] },
+  { stt: 7, words: [
+      { w: "Rubbish = Garbage", ipa: "/ˈrʌbɪʃ/ | /ˈɡɑːbɪdʒ/", pos: "n", vn: "đồ bỏ đi, đồ thải (đồ ăn hỏng/thực phẩm bẩn) vứt đi vì không dùng được nữa" },
+      { w: "Litter", ipa: "/ˈlɪtə(r)/", pos: "n", vn: "những mẩu rác nhỏ như giấy/chai/lọ/lon vứt bừa bãi ra nơi công cộng" },
+      { w: "Waste", ipa: "/weɪst/", pos: "n", vn: "những chất/nguyên liệu/vật liệu không còn cần đến nữa và bị vứt bỏ (cần được xử lý)" }
+  ]},
+  { stt: 8, words: [
+      { w: "Responsibility", ipa: "/rɪˌspɒnsəˈbɪləti/", pos: "n", vn: "trách nhiệm" },
+      { w: "Responsible", ipa: "/rɪˈspɒnsəbl/", pos: "adj", vn: "chịu trách nhiệm" }
+  ]},
+  { stt: 9, words: [{ w: "Gratitude", ipa: "/ˈɡrætɪtjuːd/", pos: "n", vn: "lòng biết ơn, sự nhớ ơn" }] },
+  { stt: 10, words: [
+      { w: "Appreciate", ipa: "/əˈpriːʃieɪt/", pos: "v", vn: "đánh giá đúng, đánh giá cao, hiểu rõ giá trị" },
+      { w: "Appreciation", ipa: "/əˌpriːʃiˈeɪʃn/", pos: "n", vn: "sự cảm kích, sự đánh giá" },
+      { w: "Appreciative", ipa: "/əˈpriːʃətɪv/", pos: "adj", vn: "biết đánh giá, biết thưởng thức, khen ngợi" },
+      { w: "Appreciable", ipa: "/əˈpriːʃəbl/", pos: "adj", vn: "đáng kể, tương đối" }
+  ]},
+  { stt: 11, words: [{ w: "Benefit", ipa: "/ˈbenɪfɪt/", pos: "n / v", vn: "lợi ích / giúp ích cho, làm lợi cho" }] },
+  { stt: 12, words: [{ w: "Character", ipa: "/ˈkærəktə(r)/", pos: "n", vn: "tính nết, tính cách; cá tính, đặc tính, đặc điểm; nét đặc sắc" }] },
+  { stt: 13, words: [{ w: "Spotlessly", ipa: "/ˈspɒtləsli/", pos: "adv", vn: "không một vết nhơ; sạch sẽ, tinh tươm" }] },
+  { stt: 14, words: [{ w: "Teenager", ipa: "/ˈtiːneɪdʒə(r)/", pos: "n", vn: "thanh thiếu niên" }] },
+  { stt: 15, words: [
+      { w: "Value", ipa: "/ˈvæljuː/", pos: "n", vn: "giá trị" },
+      { w: "Valuable", ipa: "/ˈvæljuəbl/", pos: "adj", vn: "có giá trị lớn, quý giá" },
+      { w: "Invaluable", ipa: "/ɪnˈvæljuəbl/", pos: "adj", vn: "vô giá" },
+      { w: "Valueless", ipa: "/ˈvæljuːləs/", pos: "adj", vn: "không có giá trị" }
+  ]},
+  { stt: 16, words: [{ w: "Result", ipa: "/rɪˈzʌlt/", pos: "n / v", vn: "kết quả / dẫn đến" }] },
+  { stt: 17, words: [{ w: "Survey", ipa: "/ˈsɜːveɪ/", pos: "n", vn: "sự khảo sát" }] },
+  { stt: 18, words: [
+      { w: "Truthful", ipa: "/ˈtruːθfl/", pos: "adj", vn: "thực, đúng sự thực" },
+      { w: "Truth", ipa: "/truːθ/", pos: "n", vn: "sự thật, lẽ phải, chân lý" }
+  ]},
+  { stt: 19, words: [
+      { w: "Honest", ipa: "/ˈɒnɪst/", pos: "adj", vn: "trung thực, chân thật, thật thà" },
+      { w: "Dishonest", ipa: "/dɪsˈɒnɪst/", pos: "adj", vn: "không thành thật, không trung thực" },
+      { w: "Honesty", ipa: "/ˈɒnəsti/", pos: "n", vn: "tính trung thực, tính chân thật" }
+  ]},
+  { stt: 20, words: [
+      { w: "Respect", ipa: "/rɪˈspekt/", pos: "n", vn: "sự tôn trọng, sự kính trọng" },
+      { w: "Respectful", ipa: "/rɪˈspektfl/", pos: "adj", vn: "lễ phép; kính cẩn, bày tỏ sự kính trọng" },
+      { w: "Respectable", ipa: "/rɪˈspektəbl/", pos: "adj", vn: "đáng trọng, đáng kính, đứng đắn" },
+      { w: "Respective", ipa: "/rɪˈspektɪv/", pos: "adj", vn: "riêng từng người, riêng từng cái; tương ứng (với vị trí, thứ tự, địa vị...)" }
+  ]},
+  { stt: 21, words: [{ w: "Table manners", ipa: "/ˈteɪbl ˈmænəz/", pos: "n", vn: "phép tắc ăn uống (cách cư xử đúng đắn khi ăn với những người khác)" }] },
+  { stt: 22, words: [
+      { w: "Experience", ipa: "/ɪkˈspɪəriəns/", pos: "n", vn: "kinh nghiệm, trải nghiệm" },
+      { w: "Experienced", ipa: "/ɪkˈspɪəriənst/", pos: "adj", vn: "có kinh nghiệm, giàu kinh nghiệm, từng trải, lão luyện" }
+  ]}
+];
+
+const STUDY_STRUCTURES = [
+  { stt: 1, en: "Does the cooking = Cook (v)", vn: "nấu ăn, nấu nướng" },
+  { stt: 2, en: "Help (sb) (to) do sth / Help sb with sth", vn: "giúp (ai đó) làm gì / giúp ai đó với cái gì" },
+  { stt: 3, en: "Divide sth into", vn: "chia cái gì thành" },
+  { stt: 4, en: "Do the chores", vn: "làm việc nhà" },
+  { stt: 5, en: "Earn / make money", vn: "kiếm tiền" },
+  { stt: 6, en: "Shop for sth", vn: "mua sắm thứ gì" },
+  { stt: 7, en: "Do the laundry", vn: "giặt đồ, giặt quần áo" },
+  { stt: 8, en: "Do the washing-up", vn: "rửa bát" },
+  { stt: 9, en: "Put out", vn: "đổ rác, dập lửa" },
+  { stt: 10, en: "Instead of", vn: "thay vì" },
+  { stt: 11, en: "Support family", vn: "hỗ trợ / nuôi sống gia đình" },
+  { stt: 12, en: "Pick up sb / Pick up sth", vn: "đón ai đó / nhặt cái gì lên" },
+  { stt: 13, en: "Ask sb to do sth", vn: "yêu cầu ai đó làm gì" },
+  { stt: 14, en: "Be good at sth/doing sth / Be good for sb/sth", vn: "giỏi cái gì/làm gì / tốt cho ai, tốt cho cái gì" },
+  { stt: 15, en: "Take responsibility for sth", vn: "chịu trách nhiệm cho điều gì" },
+  { stt: 16, en: "Try to do sth / Try doing sth", vn: "cố gắng làm gì đó / thử làm gì đó" },
+  { stt: 17, en: "Enjoy doing sth", vn: "thích làm gì đó" },
+  { stt: 18, en: "In addition = Moreover = Furthermore = Besides", vn: "ngoài ra, bên cạnh đó" },
+  { stt: 19, en: "Strengthen one's bonds", vn: "củng cố mối quan hệ" },
+  { stt: 20, en: "All in all", vn: "nói chung, nhìn chung" },
+  { stt: 21, en: "Encourage sb to do sth", vn: "khuyến khích ai đó làm gì" },
+  { stt: 22, en: "Teach sb to do sth", vn: "dạy ai đó làm gì" },
+  { stt: 23, en: "Take care of = Look after", vn: "quan tâm, chăm sóc" },
+  { stt: 24, en: "Grow up", vn: "lớn lên" },
+  { stt: 25, en: "Agree with sb", vn: "đồng ý, đồng tình với ai đó" },
+  { stt: 26, en: "Be useful for sth", vn: "có lợi, có ích cho cái gì" },
+  { stt: 27, en: "Cheer sb up", vn: "cổ vũ ai, làm cho ai đó tươi tỉnh lên" },
+  { stt: 28, en: "Carry on", vn: "tiếp tục" },
+  { stt: 29, en: "Share sth with sb", vn: "chia sẻ cái gì với ai" },
+  { stt: 30, en: "Make a list of", vn: "lập danh sách cái gì" },
+  { stt: 31, en: "At the end of sth / In the end", vn: "cuối của cái gì / cuối cùng" },
+  { stt: 32, en: "Spend time doing sth", vn: "dành thời gian làm gì đó" },
+  { stt: 33, en: "Prepare sb for sth", vn: "chuẩn bị cho cái gì" },
+  { stt: 34, en: "Show respect to sb", vn: "tỏ sự kính trọng với ai" },
+  { stt: 35, en: "Have a wealth of sth", vn: "có nhiều cái gì đó" },
+  { stt: 36, en: "Crash sth into sth", vn: "đâm cái gì vào cái gì đó" },
+  { stt: 37, en: "Be on business", vn: "đi công tác" }
+];
+
+/* ALL PRACTICE SECTIONS & QUESTIONS */
+const SECTIONS = [
+  {
+    id: "study",
+    group: "Reference Hub",
+    title: "I–III. Vocab, Structures & Grammar",
+    shortTitle: "Study Hub",
+    icon: "📚",
+    desc: "Click any word or phrase to hear pronunciation, see IPA & Vietnamese meaning before practicing.",
+    isStudy: true
+  },
+  {
+    id: "phonetics",
+    group: "IV. Practice Exercises",
+    title: "A. Phonetics (Pronunciation & Stress)",
+    shortTitle: "A. Phonetics",
+    icon: "🗣️",
+    desc: "10 questions testing vowel/consonant pronunciation and primary word stress.",
+    subsections: [
+      {
+        title: "Pronunciation: Choose the word whose underlined part differs from the other three.",
+        questions: [
+          { id: "ph_p1", num: 1, type: "mcq", prompt: "Choose the word with a different underlined sound:", options: ["<u>ch</u>aracter", "<u>ch</u>ores", "<u>ch</u>ildren", "<u>ch</u>eck"], answer: 0, exp: "A. character /ˈkærəktə/ phát âm là /k/, trong khi B. chores /tʃɔːz/, C. children /ˈtʃɪldrən/, D. check /tʃek/ phát âm là /tʃ/." },
+          { id: "ph_p2", num: 2, type: "mcq", prompt: "Choose the word with a different underlined sound:", options: ["br<u>ea</u>d", "cr<u>ea</u>te", "tr<u>ea</u>d", "thr<u>ea</u>ten"], answer: 1, exp: "B. create /kriˈeɪt/ phát âm là /iːeɪ/, trong khi A. bread /bred/, C. tread /tred/, D. threaten /ˈθretn/ phát âm là /e/." },
+          { id: "ph_p3", num: 3, type: "mcq", prompt: "Choose the word with a different underlined sound:", options: ["h<u>o</u>memaker", "cl<u>o</u>thes", "cl<u>o</u>se", "b<u>o</u>nd"], answer: 3, exp: "D. bond /bɒnd/ phát âm là /ɒ/, trong khi A. homemaker /ˈhəʊmmeɪkə/, B. clothes /kləʊðz/, C. close /kləʊz/ phát âm là /əʊ/." },
+          { id: "ph_p4", num: 4, type: "mcq", prompt: "Choose the word with a different underlined sound:", options: ["<u>t</u>each", "<u>t</u>eenager", "connec<u>ti</u>on", "apprecia<u>te</u>"], answer: 0, exp: "C. connection /kəˈnekʃn/ và D. appreciate /əˈpriːʃieɪt/ có âm /ʃ/, còn A. teach /tiːtʃ/ và B. teenager /ˈtiːneɪdʒə/ là /t/. (Đáp án chuẩn theo bộ đề: A. teach /tʃ/ cuối hoặc xét âm /t/ vs /ʃ/ — chọn A)." },
+          { id: "ph_p5", num: 5, type: "mcq", prompt: "Choose the word with a different underlined sound:", options: ["w<u>a</u>ste", "v<u>a</u>lue", "d<u>a</u>mage", "gr<u>a</u>titude"], answer: 0, exp: "A. waste /weɪst/ phát âm là /eɪ/, trong khi B. value /ˈvæljuː/, C. damage /ˈdæmɪdʒ/, D. gratitude /ˈɡrætɪtjuːd/ phát âm là /æ/." }
+        ]
+      },
+      {
+        title: "Primary Stress: Choose the word that differs from the other three in primary stress.",
+        questions: [
+          { id: "ph_s1", num: 1, type: "mcq", prompt: "Choose the word with a different primary stress position:", options: ["household", "family", "laundry", "afraid"], answer: 3, exp: "D. afraid /əˈfreɪd/ nhấn âm 2, trong khi A. household /ˈhaʊshəʊld/, B. family /ˈfæməli/, C. laundry /ˈlɔːndri/ nhấn âm 1." },
+          { id: "ph_s2", num: 2, type: "mcq", prompt: "Choose the word with a different primary stress position:", options: ["divide", "rubbish", "heavy", "equal"], answer: 0, exp: "A. divide /dɪˈvaɪd/ nhấn âm 2, trong khi B. rubbish /ˈrʌbɪʃ/, C. heavy /ˈhevi/, D. equal /ˈiːkwəl/ nhấn âm 1." },
+          { id: "ph_s3", num: 3, type: "mcq", prompt: "Choose the word with a different primary stress position:", options: ["manage", "prepare", "housework", "breakfast"], answer: 1, exp: "B. prepare /prɪˈpeə/ nhấn âm 2, trong khi A. manage /ˈmænɪdʒ/, C. housework /ˈhaʊswɜːk/, D. breakfast /ˈbrekfəst/ nhấn âm 1." },
+          { id: "ph_s4", num: 4, type: "mcq", prompt: "Choose the word with a different primary stress position:", options: ["favourite", "develop", "encourage", "important"], answer: 0, exp: "A. favourite /ˈfeɪvərɪt/ nhấn âm 1, trong khi B. develop /dɪˈveləp/, C. encourage /ɪnˈkʌrɪdʒ/, D. important /ɪmˈpɔːtnt/ nhấn âm 2." },
+          { id: "ph_s5", num: 5, type: "mcq", prompt: "Choose the word with a different primary stress position:", options: ["experience", "gratitude", "benefit", "honesty"], answer: 0, exp: "A. experience /ɪkˈspɪəriəns/ nhấn âm 2, trong khi B. gratitude /ˈɡrætɪtjuːd/, C. benefit /ˈbenɪfɪt/, D. honesty /ˈɒnəsti/ nhấn âm 1." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "vocabulary",
+    group: "IV. Practice Exercises",
+    title: "B. Vocabulary & Structures (45 Questions)",
+    shortTitle: "B. Vocabulary",
+    icon: "📖",
+    desc: "Closest/Opposite in meaning, Word forms, Multiple Choice, Prepositions, and Error Correction.",
+    subsections: [
+      {
+        title: "1. Mark the word(s) CLOSEST in meaning to the underlined word(s).",
+        questions: [
+          { id: "v_c1", num: 1, type: "mcq", prompt: "Children learn how to respect older people, who have <u>a wealth of</u> life experiences.", options: ["abundance", "resource", "property", "fortune"], answer: 0, exp: "'a wealth of' = sự phong phú, rất nhiều = 'abundance'." },
+          { id: "v_c2", num: 2, type: "mcq", prompt: "Doing chores also helps develop children's <u>gratitude</u> to their parents because they understand how hard their parents try every day for their family life.", options: ["approval", "honour", "thankfulness", "responsibility"], answer: 2, exp: "'gratitude' = lòng biết ơn = 'thankfulness'." },
+          { id: "v_c3", num: 3, type: "mcq", prompt: "When doing housework, children may learn to <u>appreciate</u> all the hard work their parents do around the house for them.", options: ["be responsible for", "be grateful for", "take account of", "be useful for"], answer: 1, exp: "'appreciate' = trân trọng, cảm kích = 'be grateful for'." },
+          { id: "v_c4", num: 4, type: "mcq", prompt: "Parents should <u>encourage</u> their kids to share the housework for their own good as well as the good of the whole family.", options: ["comfort", "respect", "appreciate", "stimulate"], answer: 3, exp: "'encourage' = khuyến khích, khích lệ = 'stimulate'." },
+          { id: "v_c5", num: 5, type: "mcq", prompt: "Sometimes adults think children may break or <u>damage</u> things when they do housework.", options: ["destroy", "lose", "suffer", "gain"], answer: 0, exp: "'damage' = làm hư hại, phá hỏng = 'destroy'." }
+        ]
+      },
+      {
+        title: "2. Mark the word(s) OPPOSITE in meaning to the underlined word(s).",
+        questions: [
+          { id: "v_o1", num: 1, type: "mcq", prompt: "Life skills such as cooking, cleaning or taking care of others are really <u>necessary</u> for kids when they grow up.", options: ["certain", "unavoidable", "nonessential", "inevitable"], answer: 2, exp: "'necessary' (cần thiết) >< 'nonessential' (không thiết yếu, không cần thiết)." },
+          { id: "v_o2", num: 2, type: "mcq", prompt: "Family is always the most <u>valuable</u> thing in one’s life.", options: ["worthless", "helpful", "beneficial", "precious"], answer: 0, exp: "'valuable' (quý giá) >< 'worthless' (vô giá trị)." },
+          { id: "v_o3", num: 3, type: "mcq", prompt: "His parents' encouragement and trust give him strength to <u>carry on</u>.", options: ["put out", "go by", "try on", "give up"], answer: 3, exp: "'carry on' (tiếp tục) >< 'give up' (từ bỏ)." },
+          { id: "v_o4", num: 4, type: "mcq", prompt: "Results of a recent survey show that even though modern family life has changed greatly, a number of <u>traditional</u> family values are still important nowadays.", options: ["up-to-date", "modern", "ancient", "latest"], answer: 1, exp: "'traditional' (truyền thống) >< 'modern' (hiện đại)." },
+          { id: "v_o5", num: 5, type: "mcq", prompt: "It is said that British people still follow some <u>traditional</u> family values now.", options: ["modern", "standard", "conventional", "unusual"], answer: 0, exp: "'traditional' (truyền thống) >< 'modern' (hiện đại)." }
+        ]
+      },
+      {
+        title: "3. Give the correct forms of words in brackets.",
+        questions: [
+          { id: "v_wf1", num: 1, type: "input", prompt: "In our family, we divide the housework (EQUAL) ______; my mum cooks; my dad does the washing up and I clean the house.", acceptable: ["equally"], hint: "Cần trạng từ (adv) bổ nghĩa cho động từ 'divide'.", exp: "Đáp án: equally (một cách công bằng/ngang nhau) — bổ nghĩa cho động từ 'divide'." },
+          { id: "v_wf2", num: 2, type: "input", prompt: "Most people think that housework is boring and is the (RESPONSIBLE) ______ of mothers and wives only.", acceptable: ["responsibility"], hint: "Sau mạo từ 'the' và trước 'of' cần danh từ (n).", exp: "Đáp án: responsibility (trách nhiệm) — cấu trúc 'the + N + of'." },
+          { id: "v_wf3", num: 3, type: "input", prompt: "It's crucial that doing chores together help (STRONG) ______ family bonds and create moments between children and parents.", acceptable: ["strengthen"], hint: "Sau 'help' cần động từ nguyên mẫu (v): làm vững mạnh, củng cố.", exp: "Đáp án: strengthen (củng cố, thắt chặt) — help + V(bare)." },
+          { id: "v_wf4", num: 4, type: "input", prompt: "Everyone feels happy and proud when we see our home (SPOT) ______ clean at the end of the day.", acceptable: ["spotlessly"], hint: "Trước tính từ 'clean' cần trạng từ (adv): sạch sẽ tinh tươm.", exp: "Đáp án: spotlessly (spotlessly clean = sạch bóng không tì vết)." },
+          { id: "v_wf5", num: 5, type: "input", prompt: "Family (VALUABLE) ______ are ideas about how people want to live their family life and are passed on from parents to children.", acceptable: ["values"], hint: "Cần danh từ số nhiều đứng trước động từ 'are' (các giá trị gia đình).", exp: "Đáp án: values (Family values = các giá trị gia đình)." }
+        ]
+      },
+      {
+        title: "4. Mark the letter A, B, C, or D to indicate the correct answer.",
+        questions: [
+          { id: "v_mc1", num: 1, type: "mcq", prompt: "My mother often does the ______ in the evening before bedtime so that clothes are ready for the next morning.", options: ["heavy lifting", "cooking", "laundry", "cleaning"], answer: 2, exp: "do the laundry = giặt quần áo (phù hợp với 'clothes are ready')." },
+          { id: "v_mc2", num: 2, type: "mcq", prompt: "In a family, mothers often are ______ because they manage homes and raise children instead of earning money.", options: ["homemakers", "breadwinners", "household chores", "housekeepers"], answer: 0, exp: "homemakers = người nội trợ (quản lý nhà cửa và nuôi dạy con cái)." },
+          { id: "v_mc3", num: 3, type: "mcq", prompt: "Sometimes my sister helps to shop ______ groceries.", options: ["in", "on", "with", "for"], answer: 3, exp: "shop for sth = đi mua sắm thứ gì." },
+          { id: "v_mc4", num: 4, type: "mcq", prompt: "She is a ______ young woman from a good family. She has helped many poor people by teaching them how to earn money safely.", options: ["respect", "respectful", "respectable", "respective"], answer: 2, exp: "respectable = đáng kính, đứng đắn, đàng hoàng." },
+          { id: "v_mc5", num: 5, type: "mcq", prompt: "She often helps her mother ______ the washing-up and cooking.", options: ["to", "with", "on", "for"], answer: 1, exp: "help sb with sth = giúp ai làm việc gì (sau chỗ trống là cụm danh từ)." },
+          { id: "v_mc6", num: 6, type: "mcq", prompt: "In the afternoon, I have my parents ______ my daughter because I get home late after work.", options: ["pick up", "put out", "grow up", "carry on"], answer: 0, exp: "pick up sb = đón ai đó." },
+          { id: "v_mc7", num: 7, type: "mcq", prompt: "I forgot to ______ the rubbish this morning.", options: ["put off", "put on", "put out", "put up with"], answer: 2, exp: "put out the rubbish = đổ rác." },
+          { id: "v_mc8", num: 8, type: "mcq", prompt: "When I was a small girl, my mother used to allow me to collect ______ such as empty cans, used papers to sell.", options: ["rubbish", "litter", "waste", "garbage"], answer: 2, exp: "waste = vật liệu/chất thải không còn dùng nữa (như vỏ lon, giấy vụn để bán đồng nát)." },
+          { id: "v_mc9", num: 9, type: "mcq", prompt: "Children rarely show any ______ for what their parents do for them.", options: ["appreciate", "appreciation", "appreciative", "appreciable"], answer: 1, exp: "Sau 'any' cần danh từ: appreciation = sự cảm kích, lòng biết ơn." },
+          { id: "v_mc10", num: 10, type: "mcq", prompt: "Sharing household chores is ______ for children because it helps them recognize that what they do will support their parents a lot.", options: ["respective", "useless", "good", "responsible"], answer: 2, exp: "be good for sb = tốt cho ai." },
+          { id: "v_mc11", num: 11, type: "mcq", prompt: "Parents should always teach their children to ______ to old people.", options: ["show respect", "spend time", "take care", "cheer up"], answer: 0, exp: "show respect to sb = bày tỏ sự kính trọng đối với ai." },
+          { id: "v_mc12", num: 12, type: "mcq", prompt: "______, she decided to choose a local university because she wanted to be close to her family.", options: ["At the end", "All in all", "Besides", "In the end"], answer: 3, exp: "In the end = cuối cùng (đứng độc lập đầu câu chỉ kết quả sau cùng)." },
+          { id: "v_mc13", num: 13, type: "mcq", prompt: "Although children do not enjoy doing housework, they have to try ______ their tasks.", options: ["finish", "to finish", "finishing", "finished"], answer: 1, exp: "try to do sth = cố gắng làm gì." },
+          { id: "v_mc14", num: 14, type: "mcq", prompt: "Sharing housework strengthens the family ______ for many reasons.", options: ["bonds", "reunion", "members", "crashes"], answer: 0, exp: "strengthen the family bonds = củng cố sự gắn kết gia đình." },
+          { id: "v_mc15", num: 15, type: "mcq", prompt: "When children know how to do housework, they know to ______ responsibility.", options: ["have", "make", "take", "get"], answer: 2, exp: "take responsibility = chịu trách nhiệm." }
+        ]
+      },
+      {
+        title: "5. Fill in the blanks with suitable prepositions.",
+        questions: [
+          { id: "v_pr1", num: 1, type: "input", prompt: "We often divide housework ______ small tasks such as washing up, cooking and cleaning to finish each day.", acceptable: ["into"], hint: "divide sth ____ small tasks (chia cái gì thành...)", exp: "Đáp án: into (divide sth into = chia cái gì thành)." },
+          { id: "v_pr2", num: 2, type: "input", prompt: "My mother is the one who shops ______ food every day because she’s at home.", acceptable: ["for"], hint: "shop ____ food (mua sắm thực phẩm)", exp: "Đáp án: for (shop for sth = mua sắm thứ gì)." },
+          { id: "v_pr3", num: 3, type: "input", prompt: "In his family, his father is as good ______ cooking as his grandmother.", acceptable: ["at"], hint: "be good ____ doing sth (giỏi làm việc gì)", exp: "Đáp án: at (be good at doing sth = giỏi làm gì)." },
+          { id: "v_pr4", num: 4, type: "input", prompt: "My brother and I take responsibility ______ doing the laundry while my mother cooks and my father does the gardening.", acceptable: ["for"], hint: "take responsibility ____ sth (chịu trách nhiệm cho việc gì)", exp: "Đáp án: for (take responsibility for sth = chịu trách nhiệm về việc gì)." },
+          { id: "v_pr5", num: 5, type: "input", prompt: "Sharing the housework is useful ______ strengthening the family’s bond. Everyone understands the importance of family.", acceptable: ["for"], hint: "be useful ____ sth/doing sth (có ích cho việc gì)", exp: "Đáp án: for (be useful for sth/doing sth = có ích cho việc gì)." }
+        ]
+      },
+      {
+        title: "6. Error Correction: Mark the underlined part (A, B, C, or D) that needs correction.",
+        questions: [
+          { id: "v_ec1", num: 1, type: "mcq", prompt: "<u>Instead</u> (A) <u>sitting</u> (B) on the sofa and watching TV, he <u>cleans</u> (C) the floor while <u>listening</u> (D) to the news.", options: ["A. Instead", "B. sitting", "C. cleans", "D. listening"], answer: 0, exp: "Sửa A: Instead → Instead of (Instead of + V-ing = thay vì làm gì)." },
+          { id: "v_ec2", num: 2, type: "mcq", prompt: "My parents always <u>ask</u> (A) my grandpa <u>pick up me</u> (B) <u>from</u> (C) school <u>in</u> (D) the afternoon.", options: ["A. ask", "B. pick up me", "C. from", "D. in"], answer: 1, exp: "Sửa B: pick up me → to pick me up (ask sb to do sth; đại từ tân ngữ 'me' đặt giữa cụm động từ 'pick me up')." },
+          { id: "v_ec3", num: 3, type: "mcq", prompt: "When I was a small girl, I often <u>tried</u> (A) <u>helping</u> (B) my mother <u>with</u> (C) the housework when she was <u>busy</u> (D).", options: ["A. tried", "B. helping", "C. with", "D. busy"], answer: 1, exp: "Sửa B: helping → to help (try to do sth = cố gắng làm gì)." },
+          { id: "v_ec4", num: 4, type: "mcq", prompt: "I have never met a lady <u>who</u> (A) <u>enjoys</u> (B) <u>do</u> (C) the housework <u>better</u> (D) than my sister.", options: ["A. who", "B. enjoys", "C. do", "D. better"], answer: 2, exp: "Sửa C: do → doing (enjoy + V-ing = thích làm gì)." },
+          { id: "v_ec5", num: 5, type: "mcq", prompt: "<u>In all</u> (A), family <u>is</u> (B) always the <u>most</u> (C) important thing <u>for</u> (D) each person.", options: ["A. In all", "B. is", "C. most", "D. for"], answer: 0, exp: "Sửa A: In all → All in all (All in all = nhìn chung, nói chung)." },
+          { id: "v_ec6", num: 6, type: "mcq", prompt: "Old <u>people</u> (A) need <u>to be</u> (B) <u>taken care</u> (C) as much <u>as</u> (D) the kids.", options: ["A. people", "B. to be", "C. taken care", "D. as"], answer: 2, exp: "Sửa C: taken care → taken care of (take care of = chăm sóc)." },
+          { id: "v_ec7", num: 7, type: "mcq", prompt: "She <u>was</u> (A) born and <u>grew</u> (B) in a <u>peaceful</u> (C) mountainous <u>province</u> (D).", options: ["A. was", "B. grew", "C. peaceful", "D. province"], answer: 1, exp: "Sửa B: grew → grew up (grow up = lớn lên, trưởng thành)." },
+          { id: "v_ec8", num: 8, type: "mcq", prompt: "She <u>doesn't</u> (A) go to work, <u>but</u> (B) stays at home <u>to</u> (C) <u>look at</u> (D) the family.", options: ["A. doesn't", "B. but", "C. to", "D. look at"], answer: 3, exp: "Sửa D: look at → look after (look after = chăm sóc gia đình)." },
+          { id: "v_ec9", num: 9, type: "mcq", prompt: "<u>In the end</u> (A) of the day, all family <u>members</u> (B) sit in the living room and talk <u>about</u> (C) <u>their</u> (D) days.", options: ["A. In the end", "B. members", "C. about", "D. their"], answer: 0, exp: "Sửa A: In the end → At the end (At the end of sth = vào cuối của cái gì)." },
+          { id: "v_ec10", num: 10, type: "mcq", prompt: "He <u>called</u> (A) me <u>in</u> (B) a hurry because he <u>crashed</u> (C) his car <u>to</u> (D) a tree.", options: ["A. called", "B. in", "C. crashed", "D. to"], answer: 3, exp: "Sửa D: to → into (crash sth into sth = đâm cái gì vào cái gì)." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "grammar",
+    group: "IV. Practice Exercises",
+    title: "C. Grammar (Present Simple vs. Present Continuous)",
+    shortTitle: "C. Grammar",
+    icon: "⚙️",
+    desc: "12 verb conjugation sentences contrasting Present Simple and Present Continuous.",
+    subsections: [
+      {
+        title: "Give the correct forms of the verbs in brackets.",
+        questions: [
+          { id: "gr1", num: 1, type: "input", prompt: "What time this train (leave) ______ for Hanoi in the afternoons, Dad?", acceptable: ["does this train leave", "does it leave"], hint: "Câu hỏi lịch trình tàu xe ở thì hiện tại đơn (chủ ngữ số ít 'this train').", exp: "Đáp án: does this train leave (Thì hiện tại đơn diễn tả lịch trình tàu xe cố định)." },
+          { id: "gr2", num: 2, type: "input", prompt: "I often (have) ______ breakfast at 7 a.m in the morning.", acceptable: ["have"], hint: "Trạng từ tần suất 'often' -> Hiện tại đơn với chủ ngữ 'I'.", exp: "Đáp án: have (Thì hiện tại đơn diễn tả thói quen hàng ngày với 'often')." },
+          { id: "gr3", num: 3, type: "dual_input", prompt: "This knife (not cut) [1] ______ very well. It (not be) [2] ______ sharp enough.", acceptable1: ["does not cut", "doesn't cut"], acceptable2: ["is not", "isn't"], hint: "Sự thật/đặc điểm ở hiện tại -> Hiện tại đơn phủ định (chủ ngữ số ít).", exp: "Đáp án: [1] does not cut / doesn't cut — [2] is not / isn't (Hiện tại đơn diễn tả tính chất, sự thật)." },
+          { id: "gr4", num: 4, type: "input", prompt: "- You (like) ______ reading books? / - Yes, I do. I’m really into fiction books.", acceptable: ["do you like"], hint: "Câu hỏi nghi vấn hiện tại đơn với động từ thường 'like' và chủ ngữ 'you'.", exp: "Đáp án: Do you like (Hiện tại đơn hỏi về sở thích)." },
+          { id: "gr5", num: 5, type: "input", prompt: "My mother usually (get up) ______ in the morning to prepare breakfast for my family.", acceptable: ["gets up"], hint: "Có 'usually' và chủ ngữ ngôi 3 số ít 'My mother'.", exp: "Đáp án: gets up (Thì hiện tại đơn với trạng từ 'usually')." },
+          { id: "gr6", num: 6, type: "dual_input", prompt: "The school year (begin) [1] ______ in early September and (end) [2] ______ in May.", acceptable1: ["begins"], acceptable2: ["ends"], hint: "Lịch trình năm học cố định -> Hiện tại đơn với chủ ngữ số ít 'The school year'.", exp: "Đáp án: [1] begins — [2] ends (Hiện tại đơn diễn tả lịch trình cố định)." },
+          { id: "gr7", num: 7, type: "input", prompt: "Don’t call Mary now. She (have) ______ an important exam now.", acceptable: ["is having"], hint: "Có 'now' -> Hành động đang diễn ra tại thời điểm nói (Hiện tại tiếp diễn).", exp: "Đáp án: is having (Hiện tại tiếp diễn vì có dấu hiệu 'now' — đang thi)." },
+          { id: "gr8", num: 8, type: "input", prompt: "Mrs Brown (go) ______ on holiday in Hawaii next week. She has already booked a flight ticket.", acceptable: ["is going"], hint: "Kế hoạch tương lai chắc chắn đã đặt vé máy bay -> Hiện tại tiếp diễn.", exp: "Đáp án: is going (Hiện tại tiếp diễn diễn tả kế hoạch tương lai đã sắp xếp từ trước)." },
+          { id: "gr9", num: 9, type: "input", prompt: "Linda often goes to school by bus, but she (ride) ______ her bike today.", acceptable: ["is riding"], hint: "Sự thay đổi tạm thời của thói quen hôm nay ('today') -> Hiện tại tiếp diễn.", exp: "Đáp án: is riding (Hiện tại tiếp diễn diễn tả hành động tạm thời khác với thói quen thường ngày)." },
+          { id: "gr10", num: 10, type: "input", prompt: "Tom always (come) ______ late. This makes his boss very angry.", acceptable: ["is always coming"], hint: "Lời phàn nàn, ca thán với 'always' -> Hiện tại tiếp diễn.", exp: "Đáp án: is always coming (Cấu trúc S + am/is/are + always + V-ing diễn tả sự phàn nàn)." },
+          { id: "gr11", num: 11, type: "input", prompt: "We can go out now. It (not rain) ______ .", acceptable: ["is not raining", "isn't raining"], hint: "Có 'now' -> Hiện tại tiếp diễn dạng phủ định.", exp: "Đáp án: is not raining / isn't raining (Hiện tại tiếp diễn tại thời điểm nói 'now')." },
+          { id: "gr12", num: 12, type: "input", prompt: "Who (cook) ______ in the kitchen, Mary?", acceptable: ["is cooking"], hint: "Hỏi hành động đang xảy ra ngay lúc nói ở trong bếp -> Hiện tại tiếp diễn.", exp: "Đáp án: is cooking (Hỏi ai đang nấu ăn ngay lúc nói)." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "speaking",
+    group: "IV. Practice Exercises",
+    title: "D. Speaking (Everyday Communication)",
+    shortTitle: "D. Speaking",
+    icon: "💬",
+    desc: "5 conversational exchanges about daily routines and household chores.",
+    subsections: [
+      {
+        title: "Mark the letter A, B, C or D to indicate the sentence that best completes each exchange.",
+        questions: [
+          { id: "sp1", num: 1, type: "mcq", prompt: "Nam is talking to Minh on the phone.<br><b>Nam:</b> I'm going to play football this evening. Are you free to join us?<br><b>Minh:</b> ______", options: ["I'd love to but I’m afraid I can’t.", "I have no idea.", "I love being free.", "Yes. I have free time in the afternoon."], answer: 0, exp: "A. 'I'd love to but I'm afraid I can't.' là cách từ chối lời mời lịch sự và tự nhiên nhất." },
+          { id: "sp2", num: 2, type: "mcq", prompt: "Nam is asking Minh.<br><b>Nam:</b> Who is preparing dinner?<br><b>Minh:</b> ______", options: ["My mum loves cooking.", "My mum is doing it.", "My mum never cooks.", "My mum prepares it before going out."], answer: 1, exp: "Câu hỏi dùng thì hiện tại tiếp diễn ('Who is preparing...') nên câu trả lời tương ứng là B. 'My mum is doing it.'" },
+          { id: "sp3", num: 3, type: "mcq", prompt: "Lan is talking to Hoa.<br><b>Lan:</b> Does your sister help with the housework?<br><b>Hoa:</b> ______.", options: ["Definitely not. She is busy.", "Yes, she will.", "No. She sometimes studies.", "She usually goes to work by car."], answer: 0, exp: "Câu hỏi Yes/No ở hiện tại đơn ('Does your sister help...'): A. 'Definitely not. She is busy.' trả lời trực tiếp và hợp ngữ cảnh." },
+          { id: "sp4", num: 4, type: "mcq", prompt: "Hoa is asking Lan about the household chores.<br><b>Hoa:</b> How do you divide the household chores in your family?<br><b>Lan:</b> ______", options: ["My dad divides it.", "My family does it every day.", "My mum cooks and I clean the house.", "My mum and dad make us the breadwinner."], answer: 2, exp: "Hỏi cách phân chia việc nhà ('How do you divide...') -> C. 'My mum cooks and I clean the house.' nêu rõ sự phân công." },
+          { id: "sp5", num: 5, type: "mcq", prompt: "Minh and Nam are talking about household chores.<br><b>Minh:</b> Does your mum do the washing-up?<br><b>Nam:</b> ______.", options: ["Yes, she did.", "Yes, she will help.", "No, she does.", "No, she doesn't."], answer: 3, exp: "Câu hỏi 'Does your mum...?' -> Trả lời ngắn đúng ngữ pháp là D. 'No, she doesn't.'" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "reading",
+    group: "IV. Practice Exercises",
+    title: "E. Reading Comprehension (15 Questions)",
+    shortTitle: "E. Reading",
+    icon: "📰",
+    desc: "Passage 1: Tiger Parenting (Cloze 1-10) & Passage 2: Marriage Timing (Comprehension 11-15).",
+    subsections: [
+      {
+        title: "Passage 1: Read the following passage and choose the correct word or phrase (1–10).",
+        passageTitle: "What is tiger parenting?",
+        passageHtml: `Tiger parenting is a strict parenting style that pushes children to excel academically at all <b>(1) ______</b>. Specifically, tiger parents tend to micromanage their children’s lives in ensuring they meet their high expectations. There is little to no <b>(2) ______</b> for the child to negotiate how their days are planned as the tiger parent will respond in a "because I said so" manner. Tiger parenting enforces <b>(3) ______</b> rules and gives full control to the parent. There is a power differential between the parent and the child that prevents open and honest conversations. Respect is a one-way street and there is no reward for positive behavior, only discipline for negative behavior. Children <b>(4) ______</b> grew up with tiger parents lack a nurturing and loving environment. Overly strict and punitive parenting styles may cause children poor outcomes <b>(5) ______</b> increasing risks of anxiety, low self-esteem, depression, or even selfharm. Furthermore, tiger parenting can result in poor social skills. <b>(6) ______</b>, when a child is prevented from playing with peers in favor of studying, they may <b>(7) ______</b> out on opportunities to socialize and establish meaningful relationships. We learn to parent in response to what we have experienced ourselves growing up, from our own parents. Family patterns can be passed on, <b>(8) ______</b> parenting styles and childhood trauma. Encourage reflection: What was helpful for you from your parents growing up? What was not as helpful even if your parents were well-intentioned? How did you feel, and how would you like your children to feel? Acknowledge how hard, challenging, uncomfortable, and strange it can be to <b>(9) ______</b> things differently. Acknowledge how our parents did the best they could with what they knew, and as we know better, we can do better. Encourage compassion with yourself as you try doing things differently with different results for your relationship with your child. Provide support for parents who have the courage to try a new and different way of interacting <b>(10) ______</b> their children that will hopefully be helpful and healing for all.`,
+        questions: [
+          { id: "rd1", num: 1, type: "mcq", prompt: "Blank (1): ...excel academically at all (1) ______.", options: ["costs", "prices", "expenses", "values"], answer: 0, exp: "Cụm cố định: 'at all costs' = bằng mọi giá." },
+          { id: "rd2", num: 2, type: "mcq", prompt: "Blank (2): There is little to no (2) ______ for the child to negotiate...", options: ["field", "place", "room", "space"], answer: 2, exp: "Cụm từ: 'no room for sb to do sth' = không có cơ hội/chỗ cho ai làm gì." },
+          { id: "rd3", num: 3, type: "mcq", prompt: "Blank (3): Tiger parenting enforces (3) ______ rules...", options: ["much", "many", "little", "any"], answer: 1, exp: "'rules' là danh từ đếm được số nhiều nên dùng 'many'." },
+          { id: "rd4", num: 4, type: "mcq", prompt: "Blank (4): Children (4) ______ grew up with tiger parents...", options: ["which", "that", "whose", "who"], answer: 3, exp: "Đại từ quan hệ thay thế cho danh từ chỉ người 'Children' làm chủ ngữ -> 'who'." },
+          { id: "rd5", num: 5, type: "mcq", prompt: "Blank (5): ...poor outcomes (5) ______ increasing risks of anxiety...", options: ["except", "besides", "excluding", "such as"], answer: 3, exp: "'such as' = chẳng hạn như, ví dụ như (liệt kê các hệ quả xấu)." },
+          { id: "rd6", num: 6, type: "mcq", prompt: "Blank (6): (6) ______, when a child is prevented from playing...", options: ["Because", "Similarly", "For example", "Therefore"], answer: 2, exp: "'For example' = Ví dụ là (đưa ra ví dụ minh họa cho kỹ năng xã hội kém)." },
+          { id: "rd7", num: 7, type: "mcq", prompt: "Blank (7): ...they may (7) ______ out on opportunities to socialize...", options: ["lack", "lose", "miss", "achieve"], answer: 2, exp: "Cụm động từ: 'miss out on' = bỏ lỡ (cơ hội)." },
+          { id: "rd8", num: 8, type: "mcq", prompt: "Blank (8): Family patterns can be passed on, (8) ______ parenting styles...", options: ["including", "containing", "comprising", "involving"], answer: 0, exp: "'including' = bao gồm cả (dùng để nêu một phần trong tổng thể)." },
+          { id: "rd9", num: 9, type: "mcq", prompt: "Blank (9): ...strange it can be to (9) ______ things differently.", options: ["avoid", "approach", "address", "solve"], answer: 1, exp: "'approach things differently' = tiếp cận mọi việc theo một cách khác." },
+          { id: "rd10", num: 10, type: "mcq", prompt: "Blank (10): ...way of interacting (10) ______ their children...", options: ["to", "for", "with", "at"], answer: 2, exp: "Giới từ: 'interact with sb' = tương tác, giao tiếp với ai." }
+        ]
+      },
+      {
+        title: "Passage 2: Read the following passage and choose the correct answer (11–15).",
+        passageTitle: "Marriage & Timing",
+        passageHtml: `When it comes to marriage the timing is not the same for everyone. Although society usually puts pressure on individuals to get married and start a family early, over the years, people have had many reasons to get married later in life. All over the world, people of all genders have more access to higher education now than ever. This results in people choosing to focus on their careers and delaying marriage. Also, the fact that many young people start living alone at an early age makes them develop high levels of independence. As a result, they do not see the need to commit to a partner. Women in particular no longer feel the urge to get married fast. They instead spend more of their youthful days pursuing opportunities to become more financially independent.<br><br>Financial stability is also a factor. A lot of people in their twenties are not financially stable enough to run a home and fulfill the responsibilities that come with starting a family - after all, simply organizing a wedding is already quite an expensive effort. That much financial pressure can be detrimental to most relationships. As a result, many people decide to wait until they are financially ready before tying the knot. Nowadays, many couples prefer to live together before getting married, which provides an opportunity to experience marriage life without commitment and to figure out whether they really suit each other. This is especially made possible as a modern society now accepts these sorts of living arrangements.`,
+        questions: [
+          { id: "rd11", num: 11, type: "mcq", prompt: "What is the passage mainly about?", options: ["Marriage can be postponed.", "Happier life after marriage", "Is it a terrible thing to marry young?", "Choosing the best time"], answer: 0, exp: "Toàn bài giải thích các lý do khiến giới trẻ ngày nay trì hoãn việc kết hôn (Marriage can be postponed)." },
+          { id: "rd12", num: 12, type: "mcq", prompt: "The word “they” in paragraph 1 refers to ______.", options: ["independence", "young people", "education", "genders"], answer: 1, exp: "Câu trước: 'many young people start living alone... makes them develop high levels of independence. As a result, they...' -> 'they' chỉ 'young people'." },
+          { id: "rd13", num: 13, type: "mcq", prompt: "The word “run” in paragraph 2 is closest in meaning to ______.", options: ["race", "manage", "move", "control"], answer: 1, exp: "'run a home' = quản lý, quán xuyến gia đình = 'manage'." },
+          { id: "rd14", num: 14, type: "mcq", prompt: "According to the passage, young women ______.", options: ["have easier access to all levels of schooling than ever before", "used to believe they had to marry someone fast", "believe marriage will hurt their financial independence", "are better at seeking opportunities than males"], answer: 1, exp: "Câu 'Women in particular no longer feel the urge to get married fast' (Phụ nữ không còn cảm thấy thôi thúc phải kết hôn sớm nữa) ngụ ý trước đây họ từng tin rằng phải kết hôn nhanh/sớm." },
+          { id: "rd15", num: 15, type: "mcq", prompt: "Which of the following statements is NOT TRUE, according to the passage?", options: ["Living together before marriage is considered acceptable in modern society.", "Most people choose not to marry because weddings are pricey.", "Many young individuals do not earn enough to support a marriage.", "The optimal moment to marry is not the same for everyone."], answer: 1, exp: "B sai vì bài viết nói mọi người trì hoãn kết hôn ('wait until they are financially ready') chứ không phải 'chọn không kết hôn vì đám cưới đắt đỏ'." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "test15",
+    group: "Unit 1 Assessments",
+    title: "Unit 1 - 15-Minute Test (15 Questions)",
+    shortTitle: "15-Min Test",
+    icon: "⏱️",
+    desc: "Quick 15-question assessment on Present Simple vs. Present Continuous and Unit 1 vocabulary.",
+    subsections: [
+      {
+        title: "Part 1: Mark the letter A, B, C, or D to indicate the correct answer (1–11).",
+        questions: [
+          { id: "t15_1", num: 1, type: "mcq", prompt: "As a part of my job, I ______ abroad a lot, so I need to improve my English.", options: ["am travelling", "travel", "travels", "is travelling"], answer: 1, exp: "Công việc thường xuyên ('As a part of my job... a lot') -> Hiện tại đơn 'travel'." },
+          { id: "t15_2", num: 2, type: "mcq", prompt: "He ______ from Italy but he ______ in England at the moment.", options: ["come - is studying", "comes - studies", "is coming - studies", "comes - is studying"], answer: 3, exp: "Nguồn gốc ('comes from Italy') dùng hiện tại đơn; hành động tạm thời lúc này ('at the moment') dùng hiện tại tiếp diễn ('is studying')." },
+          { id: "t15_3", num: 3, type: "mcq", prompt: "John ______ English but not much.", options: ["speaks", "speak", "is speaking", "are speaking"], answer: 0, exp: "Khả năng/sự thật chung -> Hiện tại đơn ngôi 3 số ít 'speaks'." },
+          { id: "t15_4", num: 4, type: "mcq", prompt: "Don’t bother me now. I ______ an important letter.", options: ["writes", "write", "am writing", "is writing"], answer: 2, exp: "Có 'now' -> Hiện tại tiếp diễn 'am writing'." },
+          { id: "t15_5", num: 5, type: "mcq", prompt: "Jane ______ at her mother’s house this week because she ______ her house painted.", options: ["is sleeping - is having", "sleeps - has", "sleeps - is having", "is sleeping - has"], answer: 0, exp: "Sự việc tạm thời trong tuần này ('this week') -> Hiện tại tiếp diễn cho cả 2 vế ('is sleeping - is having')." },
+          { id: "t15_6", num: 6, type: "mcq", prompt: "Why ______ you ______ early tomorrow morning?", options: ["do - leave", "does - leave", "am - leaving", "are - leaving"], answer: 3, exp: "Kế hoạch đã định sẵn cho sáng mai ('tomorrow morning') -> Hiện tại tiếp diễn 'are - leaving'." },
+          { id: "t15_7", num: 7, type: "mcq", prompt: "In the afternoons, they ______ out with their classmates and ______ to practise English as much as possible.", options: ["goes - tries", "go - try", "is going - is trying", "are going - are trying"], answer: 1, exp: "Thói quen các buổi chiều ('In the afternoons') với chủ ngữ 'they' -> 'go - try'." },
+          { id: "t15_8", num: 8, type: "mcq", prompt: "The son ______ about his mother. He hardly ever ______ her.", options: ["is thinking - visits", "is thinking - is visiting", "thinks - visits", "think - visit"], answer: 0, exp: "Vế 1 chỉ hành động đang diễn ra trong đầu lúc này ('is thinking'); vế 2 có 'hardly ever' dùng hiện tại đơn ('visits')." },
+          { id: "t15_9", num: 9, type: "mcq", prompt: "The minibus, which takes people to the other side of the island, ______ at 11:00 am and ______ at 6:00 pm.", options: ["is leaving - is returning", "is leaving - returns", "leaves - returns", "leaves - is returning"], answer: 2, exp: "Lịch trình xe buýt cố định -> Hiện tại đơn 'leaves - returns'." },
+          { id: "t15_10", num: 10, type: "mcq", prompt: "We ______ our clients at 9:00 pm tomorrow.", options: ["is meeting", "meets", "meet", "are meeting"], answer: 3, exp: "Lịch hẹn với khách hàng vào 9 giờ tối mai -> Hiện tại tiếp diễn 'are meeting'." },
+          { id: "t15_11", num: 11, type: "mcq", prompt: "She often helps ______ the cooking. But she can’t help today.", options: ["to", "with", "for", "of"], answer: 1, exp: "help with sth = giúp đỡ việc gì." }
+        ]
+      },
+      {
+        title: "Part 2: Find the sentence having the same meaning & Vocabulary (12–15).",
+        questions: [
+          { id: "t15_12", num: 12, type: "mcq", prompt: "Find the sentence having the same meaning:<br><b>John never stops criticizing my friends.</b>", options: ["John always criticizes my friends.", "John hardly ever criticizes my friends.", "John seldom stops criticizing my friends.", "John is criticizing my friends."], answer: 0, exp: "'never stops criticizing' (không bao giờ ngừng chỉ trích) = 'always criticizes' (luôn luôn chỉ trích)." },
+          { id: "t15_13", num: 13, type: "mcq", prompt: "Find the sentence having the same meaning:<br><b>Jack has found a job in a supermarket for this summer.</b>", options: ["Jack finds a job in a supermarket for the summer.", "Jack is working in a supermarket this summer.", "Jack works in a supermarket in the summer.", "Jack is finding a job in a supermarket this summer."], answer: 1, exp: "Kế hoạch làm việc tạm thời trong mùa hè này ('this summer') dùng hiện tại tiếp diễn: 'Jack is working in a supermarket this summer.'" },
+          { id: "t15_14", num: 14, type: "mcq", prompt: "In Vietnamese families, dads are usually ______. They earn money for their families.", options: ["housekeepers", "homemakers", "cooks", "breadwinners"], answer: 3, exp: "breadwinners = người trụ cột kiếm tiền nuôi gia đình." },
+          { id: "t15_15", num: 15, type: "mcq", prompt: "My mother asked me to do the washing-up and ______ the rubbish.", options: ["take out", "turn up", "cut down", "crash into"], answer: 0, exp: "take out the rubbish = đổ rác." }
+        ]
+      }
+    ]
+  },
+  {
+    id: "test45",
+    group: "Unit 1 Assessments",
+    title: "Unit 1 - 45-Minute Test (40 Questions)",
+    shortTitle: "45-Min Test",
+    icon: "🏆",
+    desc: "Full comprehensive exam: Phonetics, Vocabulary, Grammar, Error Correction, 2 Reading Passages, Speaking & Sentence Transformation.",
+    subsections: [
+      {
+        title: "Part 1: Phonetics & Stress (1–5)",
+        questions: [
+          { id: "t45_1", num: 1, type: "mcq", prompt: "Pronunciation: Choose the word whose underlined part differs from the other three.", options: ["d<u>a</u>mage", "t<u>a</u>king", "d<u>a</u>d", "tr<u>a</u>sh"], answer: 1, exp: "B. taking /ˈteɪkɪŋ/ phát âm là /eɪ/, còn A. damage /ˈdæmɪdʒ/, C. dad /dæd/, D. trash /træʃ/ phát âm là /æ/." },
+          { id: "t45_2", num: 2, type: "mcq", prompt: "Pronunciation: Choose the word whose underlined part differs from the other three.", options: ["<u>c</u>reate", "<u>c</u>are", "en<u>c</u>ourage", "appre<u>c</u>iate"], answer: 3, exp: "D. appreciate /əˈpriːʃieɪt/ phát âm là /ʃ/, còn A. create /kriˈeɪt/, B. care /keə/, C. encourage /ɪnˈkʌrɪdʒ/ phát âm là /k/." },
+          { id: "t45_3", num: 3, type: "mcq", prompt: "Primary Stress: Choose the word that differs in primary stress position.", options: ["football", "money", "divide", "children"], answer: 2, exp: "C. divide /dɪˈvaɪd/ nhấn âm 2, còn A. football, B. money, D. children nhấn âm 1." },
+          { id: "t45_4", num: 4, type: "mcq", prompt: "Primary Stress: Choose the word that differs in primary stress position.", options: ["grocery", "important", "family", "homemaker"], answer: 1, exp: "B. important /ɪmˈpɔːtnt/ nhấn âm 2, còn A. grocery, C. family, D. homemaker nhấn âm 1." },
+          { id: "t45_5", num: 5, type: "mcq", prompt: "Primary Stress: Choose the word that differs in primary stress position.", options: ["responsible", "gratitude", "character", "benefit"], answer: 0, exp: "A. responsible /rɪˈspɒnsəbl/ nhấn âm 2, còn B. gratitude, C. character, D. benefit nhấn âm 1." }
+        ]
+      },
+      {
+        title: "Part 2: Closest & Opposite in Meaning (6–9)",
+        questions: [
+          { id: "t45_6", num: 6, type: "mcq", prompt: "CLOSEST in meaning: When doing housework, they learn to <u>appreciate</u> all the hard work their parents do around the house for them.", options: ["feel sensitive to", "be aware of", "feel grateful for", "sympathize with"], answer: 2, exp: "'appreciate' = trân trọng, cảm kích = 'feel grateful for'." },
+          { id: "t45_7", num: 7, type: "mcq", prompt: "CLOSEST in meaning: Parents should <u>encourage</u> their kids to share the housework with other family members so that they learn to take responsibility.", options: ["stimulate", "dispirit", "persuade", "prevent"], answer: 0, exp: "'encourage' = khuyến khích = 'stimulate'." },
+          { id: "t45_8", num: 8, type: "mcq", prompt: "OPPOSITE in meaning: John's parents always listen to him and <u>cheer him up</u> whenever he has troubles.", options: ["inspire", "enhance", "brighten", "discourage"], answer: 3, exp: "'cheer sb up' (cổ vũ, làm vui lên) >< 'discourage' (làm nản lòng)." },
+          { id: "t45_9", num: 9, type: "mcq", prompt: "OPPOSITE in meaning: Everyone should have the <u>basic</u> life skills to be an adult.", options: ["fundamental", "inessential", "vital", "elementary"], answer: 1, exp: "'basic' (cơ bản, thiết yếu) >< 'inessential' (không thiết yếu)." }
+        ]
+      },
+      {
+        title: "Part 3: Vocabulary & Grammar Multiple Choice (10–22)",
+        questions: [
+          { id: "t45_10", num: 10, type: "mcq", prompt: "Life skills such as cooking, cleaning or ______ others are really necessary for kids when they grow up.", options: ["taking care of", "cleaning up", "cheering up", "carrying on"], answer: 0, exp: "take care of = chăm sóc." },
+          { id: "t45_11", num: 11, type: "mcq", prompt: "My mother ______ for food every morning but today she ______ at home.", options: ["is shopping - is cooking", "is shopping - cooks", "shops - is cooking", "shops - cooks"], answer: 2, exp: "'every morning' dùng hiện tại đơn ('shops'); 'today' chỉ hành động khác thường ngày dùng hiện tại tiếp diễn ('is cooking')." },
+          { id: "t45_12", num: 12, type: "mcq", prompt: "Some women ______ to work, but ______ at home to look after their families.", options: ["doesn't go - are staying", "don’t go - stay", "aren’t going - stay", "aren’t going - are staying"], answer: 1, exp: "Sự thật chung về một số phụ nữ (chủ ngữ số nhiều 'Some women') -> Hiện tại đơn 'don't go - stay'." },
+          { id: "t45_13", num: 13, type: "mcq", prompt: "In my family, the household chores are divided ______ to every member.", options: ["equal", "equality", "unequal", "equally"], answer: 3, exp: "Trạng từ 'equally' bổ nghĩa cho động từ 'divided'." },
+          { id: "t45_14", num: 14, type: "mcq", prompt: "Dad and children should help ______ the cooking when mums are busy.", options: ["with", "to", "on", "for"], answer: 0, exp: "help with sth = giúp việc gì." },
+          { id: "t45_15", num: 15, type: "mcq", prompt: "Mr Brown is the ______ of the family, but he still helps his wife with the housework whenever he has time.", options: ["homemaker", "decision-maker", "breadwinner", "cook"], answer: 2, exp: "breadwinner = trụ cột tài chính trong gia đình." },
+          { id: "t45_16", num: 16, type: "mcq", prompt: "Her children ______ the cooking while her husband ______ the house.", options: ["do - tidy up", "are doing - is tidying up", "are doing - tidies up", "do - is tidying up"], answer: 1, exp: "Hai hành động đang diễn ra song song ở hiện tại ('while') -> Hiện tại tiếp diễn 'are doing - is tidying up'." },
+          { id: "t45_17", num: 17, type: "mcq", prompt: "Most people think that housework is boring and is the ______ of wives and mothers only.", options: ["responsible", "irresponsible", "responsibly", "responsibility"], answer: 3, exp: "Sau 'the' cần danh từ: responsibility = trách nhiệm." },
+          { id: "t45_18", num: 18, type: "mcq", prompt: "Children know that they have to try ______ their household chores even though they do not enjoy doing them.", options: ["to finish", "finish", "finishing", "finished"], answer: 0, exp: "try to do sth = cố gắng làm gì." },
+          { id: "t45_19", num: 19, type: "mcq", prompt: "______, doing chores together helps strengthen family bonds, creating special moments between children and parents.", options: ["In the end", "In addition", "Instead", "In addition to"], answer: 1, exp: "In addition = Ngoài ra, thêm vào đó (đứng đầu câu trước dấu phẩy)." },
+          { id: "t45_20", num: 20, type: "mcq", prompt: "I don't think playing too much is ______ children.", options: ["good for", "good at", "useless for", "helpless for"], answer: 0, exp: "be good for sb = tốt cho ai." },
+          { id: "t45_21", num: 21, type: "mcq", prompt: "My sister’s task is ______ the rubbish after dinner and she always complains about that.", options: ["putting out", "making up", "turning on", "getting up"], answer: 0, exp: "put out the rubbish = đổ rác." },
+          { id: "t45_22", num: 22, type: "mcq", prompt: "Helping parents with the housework makes children ______ special moments between them.", options: ["creation", "creative", "create", "creativity"], answer: 2, exp: "Cấu trúc 'make sb + V(bare)' = khiến ai làm gì -> 'create'." }
+        ]
+      },
+      {
+        title: "Part 4: Error Correction (23–25)",
+        questions: [
+          { id: "t45_23", num: 23, type: "mcq", prompt: "All in all, <u>doing</u> (A) housework helps <u>bringing</u> (B) a lot of benefits <u>for</u> (C) children; for example, <u>teaching</u> (D) them life skills and building their character.", options: ["A. doing", "B. bringing", "C. for", "D. teaching"], answer: 1, exp: "Sửa B: bringing → bring / to bring (help + (to) V(bare))." },
+          { id: "t45_24", num: 24, type: "mcq", prompt: "His parents <u>try</u> (A) to spend <u>more</u> (B) time <u>talk</u> (C) with him because they want him <u>to be</u> (D) happy.", options: ["A. try", "B. more", "C. talk", "D. to be"], answer: 2, exp: "Sửa C: talk → talking (spend time + V-ing = dành thời gian làm gì)." },
+          { id: "t45_25", num: 25, type: "mcq", prompt: "The old <u>people</u> (A) who have a <u>wealthy</u> (B) of life experiences <u>can</u> (C) give us a lot of <u>advice</u> (D).", options: ["A. people", "B. wealthy", "C. can", "D. advice"], answer: 1, exp: "Sửa B: wealthy → wealth (a wealth of sth = rất nhiều cái gì)." }
+        ]
+      },
+      {
+        title: "Part 5: Reading Cloze (26–30)",
+        passageTitle: "Family Life & Well-being",
+        passageHtml: `Family life is an important aspect of our well-being. When we have strong relationships with our relatives, we <b>(26) ______</b> to be happier and healthier. Being part of a family also provides a sense of <b>(27) ______</b>. Research has shown that children who grow up in families with strong parent-child <b>(28) ______</b> tend to do better in school, be more resilient, and experience fewer behavioral problems. Unfortunately, family life can also be challenging. Conflict and relationship problems can cause stress and impact mental health. Changes in family structure, <b>(29) ______</b> divorce or remarriage, can be particularly challenging for children.<br><br>It's important to invest time and effort in building and maintaining strong relationships. Spending quality time with family members, engaging in activities together, and showing appreciation toward each other can help build strong family bonds. The benefits of a strong family life are <b>(30) ______</b> and can contribute to our overall well-being.`,
+        questions: [
+          { id: "t45_26", num: 26, type: "mcq", prompt: "Blank (26): ...we (26) ______ to be happier and healthier.", options: ["intend", "tend", "pretend", "attend"], answer: 1, exp: "tend to do sth = có xu hướng làm gì." },
+          { id: "t45_27", num: 27, type: "mcq", prompt: "Blank (27): ...provides a sense of (27) ______.", options: ["belonging", "humour", "purpose", "happiness"], answer: 0, exp: "a sense of belonging = cảm giác thuộc về, sự gắn bó thân thuộc." },
+          { id: "t45_28", num: 28, type: "mcq", prompt: "Blank (28): ...strong parent-child (28) ______ tend to do better...", options: ["friendships", "bonds", "partnerships", "fellowships"], answer: 1, exp: "parent-child bonds = sự gắn kết giữa cha mẹ và con cái." },
+          { id: "t45_29", num: 29, type: "mcq", prompt: "Blank (29): Changes in family structure, (29) ______ divorce or remarriage...", options: ["in addition", "in contrast", "for instance", "such as"], answer: 3, exp: "'such as' + danh từ (divorce or remarriage) = chẳng hạn như." },
+          { id: "t45_30", num: 30, type: "mcq", prompt: "Blank (30): The benefits of a strong family life are (30) ______...", options: ["essential", "tiny", "numerous", "small"], answer: 2, exp: "numerous = rất nhiều, vô số (lợi ích)." }
+        ]
+      },
+      {
+        title: "Part 6: Reading Comprehension (31–35)",
+        passageTitle: "Parents' Influence vs. Peers' Influence",
+        passageHtml: `When your child was younger, your role was to lay the foundations for his behaviour. For example, you probably showed your child how to cooperate and take turns with others. Now your child is in his teens, he can start taking responsibility for his own behaviour. But you're still an important role model.<br><br>What you do shows your child how you want her to behave. For example, how you cope with feelings like frustration and distress influences how your child regulates her emotions. What you eat, how much you exercise, and how you look after yourself all influence your child. What you say is also important. You can help your child to manage and control his behaviour by talking about how behaviour affects other people. You can also talk more with your child about the differences between right and wrong. Now's a good time for this because your child is developing his ability to understand other people's experiences and feelings.<br><br>You might think that your child's peers and friends have a stronger influence in the teenage years than you do. Friends and peers do influence your child, but so do you - it's just that peer influence is different from your influence. Your child’s friends are more likely to influence everyday behaviour, like the music your child listens to or the clothes he wears. As a parent, you influence your child’s basic values, like religious values, and issues related to her future, like educational choices. And the stronger your relationship with your child, the more influence you’ll have. That's because your child values your good opinion, advice and support. In fact, it’s likely that when your child becomes a young adult, he’ll end up with values, beliefs and behaviour that are similar to yours.`,
+        questions: [
+          { id: "t45_31", num: 31, type: "mcq", prompt: "Which of the following could be the main topic of the passage?", options: ["The differences between the parents' effects and peers’ ones", "Parents' influence on children", "How children grow up", "Parents' responsibilities for children’s behavior"], answer: 1, exp: "Toàn bài tập trung phân tích tầm ảnh hưởng của cha mẹ đối với hành vi và giá trị của con cái (Parents' influence on children)." },
+          { id: "t45_32", num: 32, type: "mcq", prompt: "The word “regulates” in paragraph 2 is closest in meaning to ______.", options: ["controls", "manages", "conveys", "expresses"], answer: 0, exp: "'regulates' = điều tiết, kiểm soát = 'controls'." },
+          { id: "t45_33", num: 33, type: "mcq", prompt: "The word “this” in paragraph 2 refers to ______.", options: ["the difference between right and wrong", "behaviour", "helping your child", "talking to your child"], answer: 3, exp: "'You can also talk more with your child about the differences between right and wrong. Now's a good time for this...' -> 'this' thay cho việc trò chuyện với con (talking to your child)." },
+          { id: "t45_34", num: 34, type: "mcq", prompt: "What is the main distinction between the influence of parents and that of friends?", options: ["Friends may change children’s daily actions while parents affect their essential values.", "Friends may affect children's interests whereas parents set up their personalities.", "Friends may influence children’s choices while parents offer advice and support.", "Friends' effects on children are greater than those of parents."], answer: 0, exp: "Đoạn 3 nêu rõ: bạn bè ảnh hưởng hành vi hàng ngày (nhạc, quần áo), còn cha mẹ ảnh hưởng các giá trị nền tảng (basic values)." },
+          { id: "t45_35", num: 35, type: "mcq", prompt: "According to the passage, in which of the following aspects are children NOT affected by parents?", options: ["education", "beliefs", "passion", "behaviour"], answer: 2, exp: "Bài nhắc đến education (educational choices), beliefs và behaviour; không nhắc đến 'passion' (niềm đam mê)." }
+        ]
+      },
+      {
+        title: "Part 7: Speaking & Sentence Transformation (36–40)",
+        questions: [
+          { id: "t45_36", num: 36, type: "mcq", prompt: "Speaking: Mary is talking to Peter.<br><b>Mary:</b> Are you interested in cooking?<br><b>Peter:</b> ______", options: ["Not really.", "No problem.", "Not at all.", "I do, too."], answer: 0, exp: "'Not really.' (Cũng không hẳn / Không thích lắm) là câu trả lời tự nhiên nhất cho câu hỏi 'Are you interested in...?'" },
+          { id: "t45_37", num: 37, type: "mcq", prompt: "Speaking: Mary is talking to Peter.<br><b>Mary:</b> I must leave now. I have to prepare dinner.<br><b>Peter:</b> ______", options: ["Why not?", "Don’t worry.", "I see.", "Just 5 minutes more."], answer: 2, exp: "'I see.' (Mình hiểu rồi) thể hiện sự thông cảm khi bạn phải về chuẩn bị bữa tối." },
+          { id: "t45_38", num: 38, type: "mcq", prompt: "Closest meaning: <b>Doing the housework is the thing that schools cannot fully teach, so it’s important for children to learn them at home.</b>", options: ["It’s important for children to learn how to do the housework at home and schools can’t teach them fully.", "It's important for children to learn how to do the housework at home because schools can’t teach them fully.", "It's important for children to learn how to do the housework at home but schools can’t teach them fully.", "It’s important for children to learn how to do the housework at home or schools can’t teach them fully."], answer: 1, exp: "Câu gốc dùng 'so' (nên) chỉ kết quả -> viết lại bằng 'because' (bởi vì) chỉ nguyên nhân." },
+          { id: "t45_39", num: 39, type: "mcq", prompt: "Closest meaning: <b>They don't like spicy food so their mother avoids cooking it.</b>", options: ["Their mother never cooks spicy food because they don't like it.", "Their mother is cooking spicy food because they don’t like it.", "Their mother isn’t cooking spicy food because they don’t like it.", "Their mother always cooks spicy food because they like it."], answer: 0, exp: "'avoids cooking it' (tránh nấu món cay) tương đương nghĩa với 'never cooks spicy food' (không bao giờ nấu đồ cay)." },
+          { id: "t45_40", num: 40, type: "mcq", prompt: "Closest meaning: <b>She has decided to shop for some clothes in the supermarket this afternoon.</b>", options: ["She shopped for some clothes in the supermarket this afternoon.", "She didn’t shop for some clothes in the supermarket this afternoon.", "She isn’t shopping for some clothes in the supermarket this afternoon.", "She is shopping for some clothes in the supermarket this afternoon."], answer: 3, exp: "'has decided to...' diễn tả kế hoạch đã quyết định chắc chắn cho chiều nay ('this afternoon') -> dùng thì hiện tại tiếp diễn 'is shopping'." }
+        ]
+      }
+    ]
+  }
+];
+
+/* ============================================================================
+   4. STATE MANAGEMENT & PROGRESS TRACKING
+   ============================================================================ */
+let state = {
+  activeSectionId: "study",
+  wordClickMode: true,
+  xp: 0,
+  streak: 0,
+  answers: {}, // { [questionId]: { userAnswer, isCorrect } }
+  filterMistakesOnly: false
+};
+
+// Load saved progress from localStorage safely
+try {
+  const saved = localStorage.getItem("g10_unit1_progress_v1");
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    state = { ...state, ...parsed, filterMistakesOnly: false };
+  }
+} catch (e) {
+  console.warn("Could not load saved state:", e);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem("g10_unit1_progress_v1", JSON.stringify({
+      activeSectionId: state.activeSectionId,
+      wordClickMode: state.wordClickMode,
+      xp: state.xp,
+      streak: state.streak,
+      answers: state.answers
+    }));
+  } catch (e) { /* ignore storage quota errors */ }
+}
+
+/* ============================================================================
+   5. WORD TOKENIZER & INTERACTIVE CLICK HANDLER
+   Wraps every English word in clickable spans while preserving HTML tags.
+   ============================================================================ */
+function makeWordsClickable(htmlString) {
+  if (!htmlString) return "";
+  // Split by HTML tags so we only tokenize text nodes, never tag attributes
+  const tokens = htmlString.split(/(<[^>]+>)/g);
+  return tokens.map(part => {
+    if (part.startsWith('<') && part.endsWith('>')) {
+      return part;
+    }
+    // Match English words (including apostrophes and hyphens inside words)
+    return part.replace(/\b([A-Za-z]+(?:['’-][A-Za-z]+)*)\b/g, (match) => {
+      const safeWord = match.replace(/"/g, '&quot;');
+      return `<span class="word-token" data-word="${safeWord}" onclick="handleWordClick(event, '${safeWord}')">${match}</span>`;
+    });
+  }).join('');
+}
+
+function handleWordClick(event, word) {
+  if (!state.wordClickMode) return;
+  // Prevent triggering parent option radio selection when clicking a word inside an option
+  event.stopPropagation();
+
+  // Highlight active word
+  document.querySelectorAll('.word-token.active-lookup').forEach(el => el.classList.remove('active-lookup'));
+  if (event.currentTarget) {
+    event.currentTarget.classList.add('active-lookup');
+  }
+
+  // Speak aloud
+  speakText(word);
+
+  // Lookup and open popover
+  const info = lookupWordInfo(word);
+  if (info) {
+    showWordPopover(info);
+  }
+}
+
+function showWordPopover(info) {
+  const popover = document.getElementById('wordPopover');
+  document.getElementById('popoverWord').textContent = info.word;
+  document.getElementById('popoverPos').textContent = info.pos;
+  document.getElementById('popoverIpa').textContent = info.ipa;
+  document.getElementById('popoverMeaning').textContent = info.vn;
+
+  const noteEl = document.getElementById('popoverLemmaNote');
+  if (info.lemmaNote) {
+    noteEl.textContent = info.lemmaNote;
+    noteEl.classList.remove('hidden');
+  } else {
+    noteEl.classList.add('hidden');
+  }
+
+  popover.classList.remove('hidden');
+}
+
+function closeWordPopover() {
+  document.getElementById('wordPopover').classList.add('hidden');
+  document.querySelectorAll('.word-token.active-lookup').forEach(el => el.classList.remove('active-lookup'));
+}
+
+function replayPopoverAudio() {
+  const word = document.getElementById('popoverWord').textContent;
+  speakText(word);
+}
+
+function toggleWordClickMode() {
+  state.wordClickMode = !state.wordClickMode;
+  saveState();
+  updateLookupToggleUI();
+  showToast(
+    state.wordClickMode ? "🔊" : "🖱️",
+    state.wordClickMode
+      ? "Word Dictionary ON: Click any word to hear & translate!"
+      : "Word Dictionary OFF: Click anywhere on text to select answers."
+  );
+}
+
+function updateLookupToggleUI() {
+  const btn = document.getElementById('toggleLookupBtn');
+  const dot = document.getElementById('lookupDot');
+  const txt = document.getElementById('lookupStateText');
+  if (state.wordClickMode) {
+    btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100";
+    dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+    txt.textContent = "ON";
+  } else {
+    btn.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200";
+    dot.className = "w-2 h-2 rounded-full bg-slate-400";
+    txt.textContent = "OFF";
+  }
+}
+
+/* ============================================================================
+   6. NAVIGATION & GAMIFICATION HELPERS
+   ============================================================================ */
+function getSectionStats(sec) {
+  if (sec.isStudy) return { total: 0, answered: 0, correct: 0 };
+  let total = 0, answered = 0, correct = 0;
+  sec.subsections.forEach(sub => {
+    sub.questions.forEach(q => {
+      total++;
+      if (state.answers[q.id]) {
+        answered++;
+        if (state.answers[q.id].isCorrect) correct++;
+      }
+    });
+  });
+  return { total, answered, correct };
+}
+
+function updateHeaderStats() {
+  let grandTotal = 0, grandAnswered = 0;
+  SECTIONS.forEach(sec => {
+    const s = getSectionStats(sec);
+    grandTotal += s.total;
+    grandAnswered += s.answered;
+  });
+
+  document.getElementById('xpDisplay').textContent = `${state.xp} XP`;
+  document.getElementById('streakDisplay').textContent = state.streak;
+  document.getElementById('totalProgressText').textContent = `${grandAnswered} / ${grandTotal}`;
+}
+
+function renderNavigation() {
+  const container = document.getElementById('navMenuContainer');
+  const quickPills = document.getElementById('quickNavPills');
+
+  // Group sections
+  const groups = {};
+  SECTIONS.forEach(sec => {
+    if (!groups[sec.group]) groups[sec.group] = [];
+    groups[sec.group].push(sec);
+  });
+
+  let sidebarHtml = "";
+  for (const [groupName, secs] of Object.entries(groups)) {
+    sidebarHtml += `
+      <div>
+        <div class="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">${groupName}</div>
+        <div class="space-y-1">
+          ${secs.map(sec => {
+            const isActive = sec.id === state.activeSectionId;
+            const stats = getSectionStats(sec);
+            const isComplete = !sec.isStudy && stats.total > 0 && stats.answered === stats.total;
+            return `
+              <button onclick="selectSection('${sec.id}')"
+                class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition-all ${
+                  isActive
+                    ? 'bg-indigo-600 text-white shadow-sm font-semibold'
+                    : 'text-slate-700 hover:bg-slate-100 font-medium'
+                }">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-base shrink-0">${sec.icon}</span>
+                  <span class="text-xs sm:text-sm truncate">${sec.shortTitle}</span>
+                </div>
+                ${sec.isStudy
+                  ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-500'}">Notes</span>`
+                  : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      isComplete
+                        ? 'bg-emerald-500 text-white'
+                        : isActive
+                          ? 'bg-indigo-500 text-indigo-100'
+                          : 'bg-slate-100 text-slate-600'
+                    }">${isComplete ? '✓' : `${stats.correct}/${stats.total}`}</span>`
+                }
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  container.innerHTML = sidebarHtml;
+
+  // Render top quick pills for one-tap switching
+  quickPills.innerHTML = SECTIONS.map(sec => {
+    const isActive = sec.id === state.activeSectionId;
+    const stats = getSectionStats(sec);
+    return `
+      <button onclick="selectSection('${sec.id}')"
+        class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+          isActive
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
+        }">
+        <span>${sec.icon}</span>
+        <span>${sec.shortTitle}</span>
+        ${!sec.isStudy ? `<span class="opacity-80">(${stats.answered}/${stats.total})</span>` : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function selectSection(sectionId) {
+  state.activeSectionId = sectionId;
+  state.filterMistakesOnly = false;
+  saveState();
+  closeMobileSidebar();
+  renderNavigation();
+  renderCurrentSection();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================================
+   7. SECTION RENDERERS (STUDY HUB + EXERCISE ENGINE)
+   ============================================================================ */
+function renderCurrentSection() {
+  const sec = SECTIONS.find(s => s.id === state.activeSectionId) || SECTIONS[0];
+  const container = document.getElementById('sectionContent');
+
+  if (sec.isStudy) {
+    renderStudyHub(container, sec);
+  } else {
+    renderExerciseSection(container, sec);
+  }
+}
+
+function renderStudyHub(container, sec) {
+  container.innerHTML = `
+    <!-- Hero Banner -->
+    <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 rounded-2xl p-5 sm:p-7 text-white shadow-md">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">Interactive Reference</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold">Unit 1: Family Life — Vocabulary, Structures & Grammar</h2>
+          <p class="text-indigo-100 text-xs sm:text-sm mt-1">Click the speaker button or click on <b>any English word</b> to hear native pronunciation, see IPA & Vietnamese translation.</p>
+        </div>
+        <button onclick="selectSection('phonetics')" class="shrink-0 px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-xs sm:text-sm hover:bg-indigo-50 transition shadow-sm">
+          Start Exercises →
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs inside Study Hub -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">I. Core Vocabulary (22 Word Families)</h3>
+        <input id="vocabSearchInput" type="text" oninput="filterStudyVocab(this.value)" placeholder="Filter vocabulary..."
+          class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white w-full sm:w-60" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100/80 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+              <th class="py-3 px-4 w-12">#</th>
+              <th class="py-3 px-4">Vocabulary & Audio</th>
+              <th class="py-3 px-4">IPA Transcription</th>
+              <th class="py-3 px-4 w-20">POS</th>
+              <th class="py-3 px-4">Vietnamese Meaning</th>
+            </tr>
+          </thead>
+          <tbody id="studyVocabBody" class="divide-y divide-slate-100 text-sm">
+            ${renderVocabRows(STUDY_VOCAB)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- II. Structures Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">II. Key Phrases & Structures (37 Structures)</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Click any structure to hear it spoken aloud.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-slate-100">
+        ${STUDY_STRUCTURES.map(st => `
+          <div class="bg-white p-3.5 sm:p-4 flex items-start justify-between gap-3 hover:bg-indigo-50/40 transition">
+            <div class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${st.stt}</span>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${makeWordsClickable(st.en)}</div>
+                <div class="text-xs sm:text-sm text-slate-600 mt-0.5">${st.vn}</div>
+              </div>
+            </div>
+            <button onclick="speakText('${st.en.replace(/'/g, "\\'").replace(/\(sb\)|\(to\)|sth/g, 'something')}')"
+              class="p-2 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-600 transition shrink-0" title="Listen to structure">
+              🔊
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- III. Grammar Reference -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">III. Grammar: Present Simple vs. Present Continuous</h3>
+      </div>
+      <div class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Present Simple Card -->
+        <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-sky-900 text-base">1. Present Simple (Thì hiện tại đơn)</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-200 text-sky-900 text-xs font-bold">Habits & Facts</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p><b>Cách dùng:</b> Hành động thường xuyên xảy ra, thói quen, thời gian biểu/lịch trình cố định, sự thật hiển nhiên, nghề nghiệp, sở thích.</p>
+            <div class="bg-white p-3 rounded-xl border border-sky-100 font-mono text-xs space-y-1">
+              <div><b>(+)</b> S + V(bare) / V(s/es) &nbsp;|&nbsp; S + am/is/are</div>
+              <div><b>(-)</b> S + do/does + not + V(bare)</div>
+              <div><b>(?)</b> Do/Does + S + V(bare)?</div>
+            </div>
+            <p><b>Dấu hiệu nhận biết:</b> always, usually, often, sometimes, seldom, rarely, hardly ever, never, every day/week...</p>
+          </div>
+        </div>
+
+        <!-- Present Continuous Card -->
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-amber-900 text-base">2. Present Continuous (Thì hiện tại tiếp diễn)</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 text-xs font-bold">Now & Plans</span>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p><b>Cách dùng:</b> Hành động đang xảy ra tại thời điểm nói, kế hoạch tương lai chắc chắn, sự thay đổi tạm thời của thói quen, sự ca thán phàn nàn (với <i>always</i>).</p>
+            <div class="bg-white p-3 rounded-xl border border-amber-100 font-mono text-xs space-y-1">
+              <div><b>(+)</b> S + am/is/are + V-ing</div>
+              <div><b>(-)</b> S + am/is/are + not + V-ing</div>
+              <div><b>(?)</b> Am/Is/Are + S + V-ing?</div>
+            </div>
+            <p><b>Dấu hiệu nhận biết:</b> now, right now, at the moment, at present, today, this week, Look! / Listen!...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderVocabRows(list) {
+  return list.map(item => {
+    return item.words.map((wObj, idx) => `
+      <tr class="hover:bg-indigo-50/30 transition">
+        ${idx === 0 ? `<td rowspan="${item.words.length}" class="py-3 px-4 font-bold text-slate-400 align-top border-r border-slate-100">${item.stt}</td>` : ''}
+        <td class="py-2.5 px-4 font-bold text-slate-900">
+          <div class="flex items-center gap-2">
+            <button onclick="speakText('${wObj.w.split('=')[0].trim().replace(/'/g, "\\'")}')"
+              class="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white flex items-center justify-center text-xs transition shrink-0" title="Pronounce">
+              🔊
+            </button>
+            <span>${makeWordsClickable(wObj.w)}</span>
+          </div>
+        </td>
+        <td class="py-2.5 px-4 font-mono text-xs text-rose-600">${wObj.ipa}</td>
+        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-xs font-semibold">${wObj.pos}</span></td>
+        <td class="py-2.5 px-4 text-slate-700 text-xs sm:text-sm">${wObj.vn}</td>
+      </tr>
+    `).join('');
+  }).join('');
+}
+
+function filterStudyVocab(query) {
+  const q = query.toLowerCase().trim();
+  const filtered = STUDY_VOCAB.filter(item =>
+    item.words.some(w => w.w.toLowerCase().includes(q) || w.vn.toLowerCase().includes(q))
+  );
+  document.getElementById('studyVocabBody').innerHTML = renderVocabRows(filtered);
+}
+
+/* ============================================================================
+   8. EXERCISE & TEST RENDERER
+   ============================================================================ */
+function renderExerciseSection(container, sec) {
+  const stats = getSectionStats(sec);
+  const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+
+  let html = `
+    <!-- Section Header Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">${sec.group}</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${sec.icon} ${sec.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">${sec.desc}</p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="text-right">
+            <div class="text-xs font-semibold text-slate-500">Section Score</div>
+            <div class="text-lg font-extrabold text-indigo-600">${stats.correct} / ${stats.total} <span class="text-xs font-semibold text-slate-400">(${pct}%)</span></div>
+          </div>
+          <button onclick="toggleMistakesFilter()"
+            class="px-3 py-2 rounded-xl text-xs font-bold border transition ${
+              state.filterMistakesOnly
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }">
+            ${state.filterMistakesOnly ? 'Showing Mistakes' : 'Review Mistakes'}
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: ${stats.total ? (stats.answered / stats.total) * 100 : 0}%"></div>
+      </div>
+    </div>
+  `;
+
+  sec.subsections.forEach((sub, subIdx) => {
+    const visibleQuestions = state.filterMistakesOnly
+      ? sub.questions.filter(q => state.answers[q.id] && !state.answers[q.id].isCorrect)
+      : sub.questions;
+
+    html += `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pt-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800">${sub.title}</h3>
+        </div>
+
+        ${sub.passageHtml ? `
+          <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-amber-200/60">
+              <span class="font-extrabold text-amber-900 text-sm sm:text-base">📖 ${sub.passageTitle || 'Reading Passage'}</span>
+              <span class="text-[11px] font-semibold text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">Click any word in passage for IPA & VN</span>
+            </div>
+            <div class="text-sm sm:text-base text-slate-800 leading-relaxed space-y-3">
+              ${makeWordsClickable(sub.passageHtml)}
+            </div>
+          </div>
+        ` : ''}
+
+        ${visibleQuestions.length === 0 ? `
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+            No mistakes to review in this part! 🎉
+          </div>
+        ` : visibleQuestions.map(q => renderQuestionCard(q)).join('')}
+      </div>
+    `;
+  });
+
+  // Next Section Navigation Footer
+  const currentIdx = SECTIONS.findIndex(s => s.id === sec.id);
+  const nextSec = SECTIONS[(currentIdx + 1) % SECTIONS.length];
+  html += `
+    <div class="flex items-center justify-between pt-6 border-t border-slate-200">
+      <button onclick="resetSectionAnswers('${sec.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition">
+        ↺ Redo This Section
+      </button>
+      <button onclick="selectSection('${nextSec.id}')" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+        Next: ${nextSec.shortTitle} →
+      </button>
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+
+function renderQuestionCard(q) {
+  const saved = state.answers[q.id];
+  const isAnswered = Boolean(saved);
+  const isCorrect = saved?.isCorrect;
+
+  let cardBorder = "border-slate-200";
+  if (isAnswered) {
+    cardBorder = isCorrect ? "border-emerald-300 bg-emerald-50/20" : "border-rose-300 bg-rose-50/20";
+  }
+
+  let bodyHtml = "";
+
+  if (q.type === "mcq") {
+    const letters = ["A", "B", "C", "D"];
+    bodyHtml = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+        ${q.options.map((opt, idx) => {
+          let btnClass = "border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800";
+          let badgeClass = "bg-slate-100 text-slate-700";
+
+          if (isAnswered) {
+            if (idx === q.answer) {
+              btnClass = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold ring-1 ring-emerald-500";
+              badgeClass = "bg-emerald-600 text-white";
+            } else if (idx === saved.userAnswer && !isCorrect) {
+              btnClass = "border-rose-500 bg-rose-50 text-rose-950 line-through opacity-90";
+              badgeClass = "bg-rose-600 text-white";
+            } else {
+              btnClass = "border-slate-200 bg-slate-50/60 text-slate-500";
+            }
+          }
+
+          return `
+            <div onclick="submitMcq('${q.id}', ${idx}, ${q.answer})"
+              class="cursor-pointer rounded-xl border p-3 flex items-center gap-3 transition-all select-none ${btnClass}">
+              <span class="w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${badgeClass}">
+                ${letters[idx]}
+              </span>
+              <span class="text-sm leading-snug flex-1">${makeWordsClickable(opt)}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  } else if (q.type === "input") {
+    const val = saved?.userAnswer || "";
+    bodyHtml = `
+      <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <input id="inp_${q.id}" type="text" value="${val.replace(/"/g, '&quot;')}"
+          onkeydown="if(event.key==='Enter') submitInput('${q.id}')"
+          placeholder="Type your answer here..."
+          class="flex-1 px-3.5 py-2.5 rounded-xl border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+            isAnswered
+              ? (isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900')
+              : 'border-slate-300 bg-white'
+          }" />
+        <button onclick="submitInput('${q.id}')"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shrink-0">
+          Check Answer
+        </button>
+      </div>
+      ${q.hint && !isAnswered ? `<p class="text-xs text-slate-400 mt-1.5">💡 Hint: ${q.hint}</p>` : ''}
+    `;
+  } else if (q.type === "dual_input") {
+    const val1 = saved?.userAnswer?.[0] || "";
+    const val2 = saved?.userAnswer?.[1] || "";
+    bodyHtml = `
+      <div class="mt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="flex-1 flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500">[1]</span>
+          <input id="inp1_${q.id}" type="text" value="${val1.replace(/"/g, '&quot;')}"
+            onkeydown="if(event.key==='Enter') submitDualInput('${q.id}')"
+            placeholder="First blank..."
+            class="w-full px-3 py-2 rounded-xl border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+              isAnswered ? (isCorrect ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-300 bg-white'
+            }" />
+        </div>
+        <div class="flex-1 flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500">[2]</span>
+          <input id="inp2_${q.id}" type="text" value="${val2.replace(/"/g, '&quot;')}"
+            onkeydown="if(event.key==='Enter') submitDualInput('${q.id}')"
+            placeholder="Second blank..."
+            class="w-full px-3 py-2 rounded-xl border text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+              isAnswered ? (isCorrect ? 'border-emerald-500 bg-emerald-50' : 'border-rose-500 bg-rose-50') : 'border-slate-300 bg-white'
+            }" />
+        </div>
+        <button onclick="submitDualInput('${q.id}')"
+          class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition shrink-0">
+          Check
+        </button>
+      </div>
+      ${q.hint && !isAnswered ? `<p class="text-xs text-slate-400 mt-1.5">💡 Hint: ${q.hint}</p>` : ''}
+    `;
+  }
+
+  return `
+    <div id="qcard_${q.id}" class="bg-white rounded-2xl border ${cardBorder} p-4 sm:p-5 shadow-sm transition-all">
+      <div class="flex items-start gap-3">
+        <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+          ${q.num}
+        </span>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+            ${makeWordsClickable(q.prompt)}
+          </div>
+          ${bodyHtml}
+          ${isAnswered ? `
+            <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm ${isCorrect ? 'bg-emerald-100/70 text-emerald-950' : 'bg-rose-100/70 text-rose-950'}">
+              <div class="font-bold mb-0.5">${isCorrect ? '✅ Correct! (+10 XP)' : '❌ Not quite right'}</div>
+              <div>${q.exp}</div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   9. ANSWER SUBMISSION & GRADING LOGIC
+   ============================================================================ */
+function findQuestionById(qId) {
+  for (const sec of SECTIONS) {
+    if (sec.isStudy) continue;
+    for (const sub of sec.subsections) {
+      const found = sub.questions.find(q => q.id === qId);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function recordResult(qId, userAnswer, isCorrect) {
+  const prev = state.answers[qId];
+  state.answers[qId] = { userAnswer, isCorrect };
+
+  if (isCorrect && (!prev || !prev.isCorrect)) {
+    state.xp += 10;
+    state.streak += 1;
+    if (state.streak > 0 && state.streak % 5 === 0) {
+      showToast("🔥", `${state.streak} Streak! You're on fire!`);
+    }
+  } else if (!isCorrect) {
+    state.streak = 0;
+  }
+
+  saveState();
+  updateHeaderStats();
+  renderNavigation();
+  renderCurrentSection();
+}
+
+function submitMcq(qId, selectedIdx, correctIdx) {
+  const isCorrect = selectedIdx === correctIdx;
+  recordResult(qId, selectedIdx, isCorrect);
+}
+
+function normalizeAnswer(str) {
+  return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/’/g, "'");
+}
+
+function submitInput(qId) {
+  const q = findQuestionById(qId);
+  const inputEl = document.getElementById(`inp_${qId}`);
+  if (!q || !inputEl) return;
+
+  const raw = inputEl.value;
+  if (!raw.trim()) {
+    showToast("✏️", "Please enter an answer first!");
+    return;
+  }
+  const norm = normalizeAnswer(raw);
+  const isCorrect = q.acceptable.some(acc => normalizeAnswer(acc) === norm);
+  recordResult(qId, raw.trim(), isCorrect);
+}
+
+function submitDualInput(qId) {
+  const q = findQuestionById(qId);
+  const el1 = document.getElementById(`inp1_${qId}`);
+  const el2 = document.getElementById(`inp2_${qId}`);
+  if (!q || !el1 || !el2) return;
+
+  const raw1 = el1.value;
+  const raw2 = el2.value;
+  if (!raw1.trim() || !raw2.trim()) {
+    showToast("✏️", "Please fill in both blanks [1] and [2]!");
+    return;
+  }
+  const ok1 = q.acceptable1.some(acc => normalizeAnswer(acc) === normalizeAnswer(raw1));
+  const ok2 = q.acceptable2.some(acc => normalizeAnswer(acc) === normalizeAnswer(raw2));
+  recordResult(qId, [raw1.trim(), raw2.trim()], ok1 && ok2);
+}
+
+function toggleMistakesFilter() {
+  state.filterMistakesOnly = !state.filterMistakesOnly;
+  renderCurrentSection();
+}
+
+function resetSectionAnswers(secId) {
+  const sec = SECTIONS.find(s => s.id === secId);
+  if (!sec || sec.isStudy) return;
+  sec.subsections.forEach(sub => {
+    sub.questions.forEach(q => {
+      delete state.answers[q.id];
+    });
+  });
+  saveState();
+  updateHeaderStats();
+  renderNavigation();
+  renderCurrentSection();
+  showToast("↺", "Section cleared. Ready to practice again!");
+}
+
+/* ============================================================================
+   10. MOBILE SIDEBAR, MODALS & TOASTS
+   ============================================================================ */
+document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.remove('-translate-x-full');
+  document.getElementById('sidebarBackdrop').classList.remove('hidden');
+});
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.add('-translate-x-full');
+  document.getElementById('sidebarBackdrop').classList.add('hidden');
+}
+
+function confirmResetProgress() {
+  const modal = document.getElementById('resetModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeResetModal() {
+  const modal = document.getElementById('resetModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function executeResetProgress() {
+  state.xp = 0;
+  state.streak = 0;
+  state.answers = {};
+  state.filterMistakesOnly = false;
+  saveState();
+  closeResetModal();
+  updateHeaderStats();
+  renderNavigation();
+  renderCurrentSection();
+  showToast("✨", "All progress has been reset!");
+}
+
+let toastTimer = null;
+function showToast(icon, text) {
+  const banner = document.getElementById('toastBanner');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastText').textContent = text;
+  banner.classList.remove('hidden');
+  banner.classList.add('flex');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    banner.classList.add('hidden');
+    banner.classList.remove('flex');
+  }, 2600);
+}
+
+/* ============================================================================
+   11. INITIALIZE APPLICATION ON LOAD
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  updateLookupToggleUI();
+  updateHeaderStats();
+  renderNavigation();
+  renderCurrentSection();
+});
+</script>
+</body>
+</html>
